@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F6F4EE">
+<title>Tend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --ink: #1F241F;
+    --ink-soft: #666F63;
+    --moss: #3F5744;
+    --moss-bg: #E3E9DE;
+    --wine: #7A3B4E;
+    --wine-bg: #F1E3E6;
+    --ochre: #A9822E;
+    --ochre-bg: #F3ECDA;
+    --stardust: #8D7EA8;
+    --stardust-bg: #EFEAF5;
+    --card: #FFFFFF;
+    --rule: #E7E2D6;
+    --frame: #161915;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding:0; background: var(--bg); color: var(--ink);
+    font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased;
+    height: 100%; overflow: hidden;
+  }
+
+  .screen {
+    background: var(--bg); width:100%; height:100vh; height:100dvh;
+    overflow-y:auto; overflow-x:hidden; position:relative;
+    -ms-overflow-style:none; scrollbar-width:none;
+  }
+  .screen::-webkit-scrollbar { display:none; }
+
+  .status-bar { height: env(safe-area-inset-top, 20px); }
+  .app-content { padding: 4px 20px calc(100px + env(safe-area-inset-bottom, 0px)); max-width:560px; margin:0 auto; }
+
+  .app-eyebrow { font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-soft); }
+  .app-h1 { font-family:'Newsreader', serif; font-weight:500; font-size:24px; margin: 4px 0 18px; }
+
+  /* Evidence badge — the signature element */
+  .evidence {
+    display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:600;
+    letter-spacing:0.03em; padding:3px 9px 3px 7px; border-radius:100px; margin-bottom:8px;
+  }
+  .evidence .dot { width:6px; height:6px; border-radius:50%; }
+  .evidence.established { background:var(--moss-bg); color:var(--moss); }
+  .evidence.established .dot { background:var(--moss); }
+  .evidence.emerging { background:var(--ochre-bg); color:var(--ochre); }
+  .evidence.emerging .dot { background:var(--ochre); }
+  .evidence.pattern { background:var(--wine-bg); color:var(--wine); }
+  .evidence.pattern .dot { background:var(--wine); }
+
+  .card {
+    background: var(--card); border-radius:16px; padding:18px 18px 20px; margin-bottom:14px;
+    box-shadow: 0 1px 3px rgba(31,36,31,0.06);
+  }
+  .card h3 { font-family:'Newsreader', serif; font-weight:500; font-size:17px; margin:2px 0 6px; }
+  .card p.body-text { font-size:12.5px; color:var(--ink-soft); line-height:1.55; margin:0; }
+
+  .phase-ring-row { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+  .phase-ring-row .info { flex:1; }
+  .phase-ring-row .phase-label { font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.05em; }
+  .phase-ring-row .phase-name { font-family:'Newsreader', serif; font-size:19px; font-weight:500; margin-top:2px; }
+
+  .move-list { list-style:none; margin:12px 0 0; padding:0; }
+  .move-list li { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid var(--rule); font-size:13px; }
+  .move-list li:first-child { border-top:none; }
+  .move-list .rep { color:var(--ink-soft); font-size:11.5px; }
+
+  .swap-btn {
+    width:100%; margin-top:14px; padding:11px; border-radius:10px; border:1.5px solid var(--rule);
+    background:transparent; color:var(--ink-soft); font-size:12.5px; font-weight:600; font-family:'Inter',sans-serif;
+  }
+
+  /* Check-in screen */
+  .scale-row { display:flex; gap:8px; margin: 10px 0 20px; }
+  .scale-btn {
+    flex:1; aspect-ratio:1; border-radius:12px; border:1.5px solid var(--rule); background:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer;
+  }
+  .scale-btn.selected { background:var(--moss); border-color:var(--moss); }
+  .scale-labels { display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-soft); margin-top:-14px; margin-bottom:20px; padding: 0 2px;}
+
+  .tag-row { display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0 20px; }
+  .tag {
+    padding:8px 14px; border-radius:100px; border:1.5px solid var(--rule); background:#fff;
+    font-size:12px; color:var(--ink-soft); font-weight:500;
+  }
+  .tag.selected { background:var(--wine-bg); border-color:var(--wine); color:var(--wine); }
+
+  .primary-btn {
+    width:100%; padding:14px; border-radius:12px; border:none; background:var(--ink); color:#fff;
+    font-weight:600; font-size:14px; font-family:'Inter',sans-serif;
+  }
+  .primary-btn.done { background:var(--moss); }
+
+  /* Patterns screen */
+  .stat-grid { display:flex; gap:10px; margin-bottom:16px; }
+  .stat-box { flex:1; background:var(--card); border-radius:14px; padding:14px; text-align:center; }
+  .stat-box .n { font-family:'Newsreader', serif; font-size:22px; font-weight:500; }
+  .stat-box .l { font-size:9.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; margin-top:2px; }
+
+  .bar-chart { display:flex; align-items:flex-end; gap:10px; height:90px; margin: 16px 4px 6px; }
+  .bar-chart .bar-col { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; }
+  .bar-chart .bar { width:100%; border-radius:6px 6px 3px 3px; }
+  .bar-chart .bar.no-log { background: var(--rule) !important; }
+  .bar-chart .bar-label { font-size:9px; color:var(--ink-soft); margin-top:6px; text-transform:uppercase; }
+  .trend-labels { display:flex; gap:4px; margin: 0 4px; }
+  .trend-labels span { flex:1; text-align:center; font-size:8px; color:var(--ink-soft); }
+
+  .insight-quote {
+    font-family:'Newsreader', serif; font-style:italic; font-size:14.5px; line-height:1.5;
+    color:var(--ink); border-left:3px solid var(--wine); padding-left:14px; margin: 4px 0 16px;
+  }
+
+  /* About / philosophy screen */
+  .philosophy-item { display:flex; gap:12px; margin-bottom:18px; }
+  .philosophy-item .mark { width:22px; height:22px; border-radius:50%; flex-shrink:0; margin-top:1px; }
+  .philosophy-item .content h4 { margin:0 0 3px; font-size:13.5px; font-weight:600; }
+  .philosophy-item .content p { margin:0; font-size:12px; color:var(--ink-soft); line-height:1.5; }
+
+  /* Tab bar */
+  .tabbar {
+    position:fixed; bottom:0; left:0; right:0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background:rgba(246,244,238,0.92);
+    backdrop-filter: blur(10px); border-top:1px solid var(--rule);
+    display:flex; align-items:center; justify-content:space-around;
+    max-width:560px; margin:0 auto;
+  }
+  .tabbar .tab-item { padding-top:10px; padding-bottom:10px; }
+  .tab-item {
+    display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none;
+    color:var(--ink-soft); font-family:'Inter',sans-serif; font-size:10.5px; font-weight:600;
+    letter-spacing:0.02em; padding:6px 4px; cursor:pointer; flex:1;
+  }
+  .tab-item.active { color:var(--moss); }
+  .tab-item svg { width:20px; height:20px; }
+
+  .settings-fab {
+    position:fixed; top: calc(env(safe-area-inset-top, 20px) + 8px); right:16px; z-index:30;
+    width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.9);
+    border:1px solid var(--rule); display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 2px 6px rgba(31,36,31,0.08); cursor:pointer;
+  }
+  .settings-fab svg { width:18px; height:18px; color:var(--ink-soft); }
+
+  .toast {
+    position:fixed; top: calc(env(safe-area-inset-top, 20px) + 14px); left:50%; transform:translateX(-50%) translateY(-20px);
+    background:var(--ink); color:#fff; padding:12px 20px; border-radius:100px; font-size:13px; font-weight:600;
+    z-index:50; opacity:0; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); pointer-events:none;
+    box-shadow: 0 8px 20px rgba(31,36,31,0.25); white-space:nowrap; max-width:88vw; text-overflow:ellipsis; overflow:hidden;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  .confetti-piece {
+    position:fixed; top:40%; left:50%; width:8px; height:8px; border-radius:2px; z-index:60; pointer-events:none;
+    animation: confetti-burst 0.9s ease-out forwards;
+  }
+  @keyframes confetti-burst {
+    0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); opacity:1; }
+    100% { transform: translate(var(--tx), var(--ty)) rotate(var(--tr)) scale(0.4); opacity:0; }
+  }
+
+  .settings-item {
+    display:flex; align-items:center; justify-content:space-between; padding:15px 18px;
+    background:var(--card); border-radius:14px; margin-bottom:10px; cursor:pointer;
+  }
+  .settings-item .label { font-size:14px; font-weight:600; }
+  .settings-item .sub { font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+  .settings-item .arrow { color:var(--ink-soft); font-size:16px; }
+  .settings-back { display:flex; align-items:center; gap:6px; color:var(--ink-soft); font-size:13px; font-weight:600; margin-bottom:14px; cursor:pointer; }
+
+  .theme-row { display:flex; gap:14px; margin-top:12px; }
+  .theme-swatch { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; }
+  .theme-swatch .dot {
+    width:40px; height:40px; border-radius:50%; border:3px solid transparent; position:relative;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .theme-swatch.active .dot { border-color: var(--ink); }
+  .theme-swatch .dot .check { color:#fff; font-size:16px; opacity:0; }
+  .theme-swatch.active .dot .check { opacity:1; }
+  .theme-swatch .label { font-size:10.5px; color:var(--ink-soft); }
+
+  .app-screen { display:none; }
+  .app-screen.active { display:block; }
+
+  .caption {
+    text-align:center; font-size:11px; color: var(--ink-soft); margin-top:16px; max-width:300px;
+  }
+
+  /* Onboarding */
+  .onboard-wrap { padding: 50px 24px 50px; min-height:100%; display:flex; flex-direction:column; }
+  .onboard-dots { display:flex; gap:6px; margin-bottom:28px; }
+  .onboard-dots span { width:22px; height:4px; border-radius:3px; background:var(--rule); }
+  .onboard-dots span.active { background:var(--moss); }
+  .onboard-wrap .mark-lg { width:44px; height:44px; border-radius:50%; background:var(--moss-bg); margin-bottom:18px; display:flex; align-items:center; justify-content:center; }
+  .onboard-wrap h1 { font-family:'Newsreader', serif; font-weight:500; font-size:26px; margin:0 0 10px; line-height:1.2; }
+  .onboard-wrap p.sub { font-size:13px; color:var(--ink-soft); line-height:1.6; margin:0 0 auto; }
+  .onboard-field { margin: 20px 0 14px; }
+  .onboard-field label { display:block; font-size:12px; color:var(--ink-soft); margin-bottom:6px; }
+  .onboard-field input {
+    width:100%; padding:13px 14px; border-radius:10px; border:1.5px solid var(--rule);
+    font-family:'Inter',sans-serif; font-size:15px; background:#fff; color:var(--ink);
+  }
+  .onboard-bottom { margin-top:auto; }
+
+  /* Plan screen */
+  .plan-phase { margin-bottom:14px; }
+  .plan-phase-head {
+    display:flex; align-items:center; justify-content:space-between; padding:12px 4px;
+    cursor:pointer;
+  }
+  .plan-phase-head .left { display:flex; align-items:center; gap:10px; }
+  .plan-phase-head .swatch { width:11px; height:11px; border-radius:50%; }
+  .plan-phase-head .name { font-family:'Newsreader', serif; font-size:16.5px; font-weight:500; }
+  .plan-phase-head .range { font-size:10.5px; color:var(--ink-soft); }
+  .plan-phase-head .chev { font-size:11px; color:var(--ink-soft); transition:transform 0.2s; }
+  .plan-phase.open .chev { transform: rotate(90deg); }
+
+  .plan-days { display:none; }
+  .plan-phase.open .plan-days { display:block; }
+
+  .plan-day {
+    background:var(--card); border-radius:12px; padding:12px 14px; margin-bottom:8px;
+    cursor:pointer;
+  }
+  .plan-day-row { display:flex; justify-content:space-between; align-items:center; }
+  .plan-day-row .d-label { font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.03em; }
+  .plan-day-row .d-workout { font-size:13.5px; font-weight:600; margin-top:2px; }
+  .plan-day-row .d-arrow { font-size:14px; color:var(--ink-soft); }
+
+  .plan-day-detail { display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--rule); }
+  .plan-day.open .plan-day-detail { display:block; }
+  .plan-day.open .d-arrow { transform: rotate(90deg); }
+
+  /* Swap screen */
+  .swap-compare { display:flex; flex-direction:column; gap:10px; }
+  .swap-option {
+    background:var(--card); border-radius:14px; padding:16px; border:2px solid transparent;
+  }
+  .swap-option.recommended { border-color:var(--moss); }
+  .swap-option .swap-tag {
+    font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--moss); margin-bottom:6px;
+  }
+  .swap-option h4 { font-family:'Newsreader', serif; font-size:15.5px; margin:0 0 4px; font-weight:500; }
+  .swap-option p { font-size:12px; color:var(--ink-soft); margin:0; line-height:1.5; }
+
+  /* Astro screen */
+  .vibes-tag {
+    display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:600;
+    letter-spacing:0.03em; padding:3px 9px; border-radius:100px; margin-bottom:10px;
+    background:var(--stardust-bg); color:var(--stardust);
+  }
+  .moon-card { text-align:center; padding: 26px 18px 22px; }
+  .moon-visual {
+    width:64px; height:64px; border-radius:50%; margin: 6px auto 14px; position:relative;
+    background: #2B2640; box-shadow: inset -16px -4px 0 0 #F6F4EE;
+    border: 1px solid #ded7ec;
+  }
+  .moon-card .moon-name { font-family:'Newsreader', serif; font-style:italic; font-size:19px; margin-bottom:4px; }
+  .moon-card .moon-sub { font-size:12px; color:var(--ink-soft); line-height:1.5; max-width:230px; margin:0 auto; }
+
+  .pull-card { text-align:center; padding: 8px 18px 22px; }
+  .pull-card-face {
+    width: 110px; height: 158px; margin: 10px auto 16px; border-radius: 12px;
+    background: linear-gradient(155deg, var(--stardust) 0%, #6E5F87 100%);
+    display:flex; align-items:center; justify-content:center; position:relative;
+    box-shadow: 0 8px 20px -8px rgba(141,126,168,0.5);
+  }
+  .pull-card-face::before, .pull-card-face::after {
+    content:''; position:absolute; border:1px solid rgba(255,255,255,0.35); border-radius:8px;
+    top:8px; left:8px; right:8px; bottom:8px;
+  }
+  .pull-card-face .glyph { font-size: 30px; }
+  .pull-name { font-family:'Newsreader', serif; font-size:19px; font-weight:500; margin-bottom:6px; }
+  .pull-line { font-size:12.5px; color:var(--ink-soft); line-height:1.55; max-width:250px; margin:0 auto; }
+
+  .astro-footer {
+    text-align:center; font-size:11px; color:var(--ink-soft); font-style:italic;
+    padding: 14px 20px 6px; line-height:1.5;
+  }
+
+  /* Birth chart entry */
+  .chart-prompt { text-align:center; padding: 8px 4px 4px; }
+  .chart-prompt .mark-lg {
+    width:44px; height:44px; border-radius:50%; background:var(--stardust-bg);
+    margin: 4px auto 14px; display:flex; align-items:center; justify-content:center;
+  }
+  .chart-prompt h3 { font-family:'Newsreader', serif; font-size:17px; margin:0 0 6px; }
+  .chart-prompt p.body-text { margin-bottom: 16px; }
+  .chart-field { margin-bottom: 12px; text-align:left; position:relative; }
+  .chart-field label { display:block; font-size:11.5px; color:var(--ink-soft); margin-bottom:5px; }
+  .chart-field input {
+    width:100%; padding:11px 13px; border-radius:10px; border:1.5px solid var(--rule);
+    font-family:'Inter',sans-serif; font-size:14px; background:#FBF9F6; color:var(--ink);
+  }
+  .chart-privacy { font-size:10.5px; color:var(--ink-soft); line-height:1.5; margin-top:10px; }
+
+  .loc-results {
+    position:absolute; top:100%; left:0; right:0; z-index:20; margin-top:4px;
+    background:#fff; border:1px solid var(--rule); border-radius:10px; overflow:hidden;
+    box-shadow: 0 6px 16px rgba(31,36,31,0.12); display:none; max-height:180px; overflow-y:auto;
+  }
+  .loc-results.show { display:block; }
+  .loc-result-item {
+    padding:10px 12px; font-size:13px; color:var(--ink); cursor:pointer; border-top:1px solid var(--rule);
+  }
+  .loc-result-item:first-child { border-top:none; }
+  .loc-result-item:active { background:var(--stardust-bg); }
+  .loc-result-empty { padding:10px 12px; font-size:12px; color:var(--ink-soft); }
+  .loc-confirmed {
+    display:flex; align-items:center; gap:6px; font-size:11px; color:var(--moss); margin-top:5px; font-weight:600;
+  }
+
+  .dst-row {
+    display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12px; color:var(--ink-soft);
+  }
+  .dst-row input[type="checkbox"] { width:16px; height:16px; }
+
+  .sign-result { text-align:center; padding: 24px 18px; }
+  .sign-glyph {
+    width:64px; height:64px; border-radius:50%; margin: 0 auto 14px; background:var(--stardust);
+    display:flex; align-items:center; justify-content:center; font-size:28px; color:#fff;
+  }
+  .sign-result .sign-name { font-family:'Newsreader', serif; font-style:italic; font-size:22px; margin-bottom:4px; }
+  .sign-result .sign-dates { font-size:11.5px; color:var(--ink-soft); margin-bottom:14px; }
+  .chart-detail-row {
+    display:flex; justify-content:space-between; padding:10px 2px; border-top:1px solid var(--rule);
+    font-size:13px; text-align:left;
+  }
+  .chart-detail-row:first-of-type { border-top:none; }
+  .chart-detail-row .label { color:var(--ink-soft); }
+  .edit-chart-link { margin-top:14px; }
+</style>
+</head>
+<body>
+
+<div class="screen">
+    <div class="status-bar"></div>
+    <div class="settings-fab" id="settingsFab" onclick="goTo('screen-settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- ONBOARDING SCREEN -->
+    <div class="app-screen active" id="screen-onboard">
+      <div class="onboard-wrap">
+        <div class="onboard-dots"><span class="active"></span><span></span><span class="active"></span><span></span></div>
+        <div class="mark-lg">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3F5744" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <h1>Let's get your rhythm, not a guess.</h1>
+        <p class="sub">We'll ask a couple things about your cycle. If it's irregular, you're on birth control, or you're not currently getting periods, that's fine too — tell us and we'll adjust what we show you.</p>
+
+        <div class="onboard-field">
+          <label>What should we call you? (optional)</label>
+          <input type="text" id="onbName" placeholder="Your name">
+        </div>
+
+        <div class="onboard-field">
+          <label>Any of these apply to you?</label>
+          <div class="tag-row" style="margin: 8px 0 0;" id="onbConditions">
+            <div class="tag" data-val="irregular">Irregular cycle</div>
+            <div class="tag" data-val="birth-control">On birth control</div>
+            <div class="tag" data-val="perimenopause">Perimenopause</div>
+            <div class="tag" data-val="no-periods">No periods right now</div>
+            <div class="tag" data-val="none">None of these</div>
+          </div>
+        </div>
+
+        <div class="onboard-field" id="onbDateField">
+          <label>Last period start date</label>
+          <input type="date" id="onbStartDate">
+        </div>
+        <div class="onboard-field" id="onbLengthField">
+          <label>Average cycle length (days)</label>
+          <input type="number" id="onbCycleLength" value="29" min="20" max="60">
+        </div>
+        <p class="chart-privacy" id="onbNoCycleNote" style="display:none;">No problem at all — we'll skip the cycle predictions and hand you a simple weekly plan instead. 🌸</p>
+
+        <div class="onboard-field">
+          <label>Strength training experience</label>
+          <div class="tag-row" style="margin: 8px 0 0;" id="onbLevel">
+            <div class="tag" data-val="beginner">New / beginner</div>
+            <div class="tag selected" data-val="intermediate">Some experience</div>
+            <div class="tag" data-val="advanced">Very experienced</div>
+          </div>
+        </div>
+
+        <div class="onboard-bottom">
+          <button class="primary-btn" id="onbContinueBtn">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TODAY SCREEN -->
+    <div class="app-screen" id="screen-today">
+      <div class="app-content">
+        <div class="app-eyebrow" id="todayDateLabel">Today</div>
+        <div class="app-h1" id="todayGreeting">Today</div>
+
+        <div class="card" id="philosophyTeaser" style="display:none; background:var(--moss-bg); cursor:pointer;" onclick="goToPhilosophy(event)">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <p class="body-text" style="margin:0; color:var(--moss); font-weight:600;">✨ Why Tend is different from other apps →</p>
+            <button onclick="dismissPhilosophyTeaser(event)" style="background:none; border:none; color:var(--moss); font-size:16px; cursor:pointer; padding:0; line-height:1;">×</button>
+          </div>
+        </div>
+
+        <div class="card" id="conditionBanner" style="display:none; background:var(--ochre-bg);">
+          <div class="evidence emerging"><span class="dot"></span>Worth knowing</div>
+          <p class="body-text" id="conditionBannerText"></p>
+        </div>
+
+        <div class="card">
+          <div class="phase-ring-row">
+            <div class="info">
+              <div class="phase-label" id="todayPhaseLabel">Cycle Day — · —</div>
+              <div class="phase-name" id="todayPhaseName">—</div>
+            </div>
+          </div>
+          <div class="evidence established"><span class="dot"></span>Well established</div>
+          <p class="body-text" id="todayEvidenceText">Set up your cycle info to see this personalized.</p>
+          <button class="link-btn" id="periodStartedBtn" style="margin-top:12px; display:none;" onclick="logPeriodStartedToday()">Period started today? Tap to re-sync</button>
+        </div>
+
+        <div class="card" style="background:linear-gradient(135deg, var(--stardust-bg) 0%, #fff 70%);">
+          <div class="vibes-tag" id="todayVibesTag">🌙 Today's vibe</div>
+          <p class="body-text" id="todayVibesLine" style="color:var(--ink); font-family:'Newsreader', serif; font-style:italic; font-size:14px; line-height:1.5;">Add your birth details on the Astro tab to unlock your daily vibe.</p>
+        </div>
+
+        <div class="card">
+          <h3 id="todaySuggestionHeading">Today's suggestion</h3>
+          <div class="evidence pattern" id="todayEvidenceBadge"><span class="dot"></span>Based on your logs</div>
+          <p class="body-text" id="todaySuggestionNote" style="margin-bottom:10px;">Log a few workouts and we'll start noticing your patterns here.</p>
+          <ul class="move-list" id="todayMoveList"></ul>
+          <button class="primary-btn" id="completeWorkoutBtn" style="margin-bottom:10px;" onclick="completeWorkout()">Complete Workout</button>
+          <button class="swap-btn" id="swapPromptBtn" onclick="goTo('screen-swap')">Not feeling it? Swap for something lighter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAN SCREEN -->
+    <div class="app-screen" id="screen-plan">
+      <div class="app-content">
+        <div class="app-eyebrow" id="planEyebrow">Your Full Plan</div>
+        <div class="app-h1">Workouts by Phase</div>
+        <div id="planContainer"></div>
+      </div>
+    </div>
+
+    <!-- SWAP SCREEN -->
+    <div class="app-screen" id="screen-swap">
+      <div class="app-content">
+        <div class="app-eyebrow">Not Feeling Today's Plan?</div>
+        <div class="app-h1">Totally fine. Pick what fits.</div>
+
+        <div class="swap-compare" id="swapCompare">
+          <div class="swap-option">
+            <div class="swap-tag" style="color:var(--ink-soft);">Original</div>
+            <h4 id="swapOriginalName">—</h4>
+            <p id="swapOriginalDesc">—</p>
+          </div>
+
+          <div class="swap-option recommended">
+            <div class="swap-tag">Suggested swap</div>
+            <h4 id="swapLightName">Lighter version</h4>
+            <p id="swapLightDesc">Same movements, less weight, fewer sets.</p>
+          </div>
+
+          <div class="swap-option">
+            <div class="swap-tag" style="color:var(--wine);">Or go gentler</div>
+            <h4>10-min mobility + walk</h4>
+            <p>No lifting today. Just move a little.</p>
+          </div>
+
+          <div class="swap-option">
+            <div class="swap-tag" style="color:var(--ochre);">Or just rest</div>
+            <h4>Skip it entirely</h4>
+            <p>No streak lost, no note about it. Tomorrow's still there.</p>
+          </div>
+        </div>
+
+        <button class="primary-btn" style="margin-top:6px;" onclick="confirmSwap('light')">Confirm swap: lighter version</button>
+        <button class="link-btn" style="display:block; text-align:center; margin:14px auto 0;" onclick="confirmSwap('rest')">Just log it as rest today</button>
+      </div>
+    </div>
+
+    <!-- ASTRO SCREEN -->
+    <div class="app-screen" id="screen-astro">
+      <div class="app-content">
+        <div class="app-h1" id="astroHeading" style="display:none;"></div>
+
+        <!-- Birth chart entry (shown before details are added) -->
+        <div class="card chart-prompt" id="chartEntry">
+          <div class="mark-lg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8D7EA8" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+          </div>
+          <h3>Get your star sign</h3>
+          <p class="body-text">Purely for fun — we'd never let the stars near your actual training plan 😉</p>
+
+          <div class="chart-field">
+            <label>Date of birth</label>
+            <input type="date" id="dobInput">
+          </div>
+
+          <button class="primary-btn" onclick="revealSign()">Reveal my sign</button>
+
+          <div class="settings-back" id="risingToggle" style="justify-content:center; margin-top:16px; margin-bottom:0;" onclick="toggleRisingFields()">
+            Want your rising sign too? <span style="text-decoration:underline; margin-left:4px;">Add time + place ›</span>
+          </div>
+
+          <div id="risingFields" style="display:none; text-align:left; margin-top:14px;">
+            <div class="chart-field">
+              <label>Time of birth</label>
+              <input type="time" id="tobInput">
+              <div class="dst-row">
+                <input type="checkbox" id="dstCheckbox">
+                <label for="dstCheckbox" style="margin:0;">Daylight saving time was in effect</label>
+              </div>
+            </div>
+            <div class="chart-field">
+              <label>Birth location</label>
+              <input type="text" id="locInput" placeholder="Start typing a city…" autocomplete="off">
+              <div class="loc-results" id="locResults"></div>
+              <div class="loc-confirmed" id="locConfirmed" style="display:none;">✓ Location confirmed</div>
+            </div>
+            <p class="chart-privacy">We calculate your real rising sign from actual sidereal-time math — pick your city from the list so we use the exact right coordinates.</p>
+          </div>
+        </div>
+
+        <!-- Result card (hidden until revealed) -->
+        <div class="card sign-result" id="chartResult" style="display:none;">
+          <div class="sign-glyph" id="signGlyph">♍</div>
+          <div class="sign-name" id="signName">Virgo</div>
+          <div class="sign-dates" id="signDates">Aug 23 – Sep 22</div>
+          <div>
+            <div class="chart-detail-row"><span class="label">Sun sign</span><span id="detailSun">Virgo</span></div>
+            <div class="chart-detail-row"><span class="label">Rising sign</span><span id="detailRising">Add a time + place</span></div>
+          </div>
+          <button class="link-btn edit-chart-link" onclick="editChart()" style="color:var(--stardust);">Edit birth details</button>
+        </div>
+
+        <div class="card moon-card">
+          <div class="vibes-tag">🌙 Moon check</div>
+          <div class="moon-visual" id="moonVisual"></div>
+          <div class="moon-name" id="moonName">—</div>
+          <p class="moon-sub" id="moonSub">Calculating tonight's moon phase…</p>
+        </div>
+
+        <div class="card pull-card">
+          <div class="vibes-tag">🔮 Daily pull</div>
+          <div class="pull-card-face"><span class="glyph" id="pullGlyph">🔮</span></div>
+          <div class="pull-name" id="pullName">—</div>
+          <p class="pull-line" id="pullLine">—</p>
+        </div>
+
+        <div class="card" id="bestieCard" style="display:none;">
+          <div class="vibes-tag">💫 Bestie horoscope</div>
+          <h3 style="margin-top:2px;" id="bestieHeading">—</h3>
+          <p class="body-text" id="bestieText">—</p>
+        </div>
+
+        <p class="astro-footer">✨ Purely for vibes — not evidence-tagged, not tracked in Patterns, not going to gaslight you about your gains. ✨</p>
+      </div>
+    </div>
+
+    <!-- CHECK-IN SCREEN -->
+    <div class="app-screen" id="screen-checkin">
+      <div class="app-content">
+        <div class="app-eyebrow" id="checkinDateLabel">2-Tap Check-In</div>
+        <div class="app-h1">How did that feel?</div>
+        <p class="body-text" id="checkinWorkoutContext" style="margin:-14px 0 18px; color:var(--stardust); font-weight:600;"></p>
+
+        <div class="card">
+          <h3>Energy today</h3>
+          <div class="scale-row" id="energyScale">
+            <div class="scale-btn" data-val="1">😔</div>
+            <div class="scale-btn" data-val="2">😐</div>
+            <div class="scale-btn" data-val="3">🙂</div>
+            <div class="scale-btn" data-val="4">💪</div>
+            <div class="scale-btn" data-val="5">🔥</div>
+          </div>
+
+          <h3>Workout difficulty</h3>
+          <div class="tag-row" id="difficultyTags">
+            <div class="tag" data-val="too-easy">Too easy</div>
+            <div class="tag" data-val="just-right">Just right</div>
+            <div class="tag" data-val="tough-good">Tough but good</div>
+            <div class="tag" data-val="too-much">Too much today</div>
+          </div>
+
+          <button class="primary-btn" id="logCheckinBtn">Log it</button>
+        </div>
+
+        <p class="caption" id="checkinFeedback">That's it — two taps, no journaling required 💅</p>
+      </div>
+    </div>
+
+    <!-- PATTERNS SCREEN -->
+    <div class="app-screen" id="screen-patterns">
+      <div class="app-content">
+        <div class="app-eyebrow" id="patternsEyebrow">0 Check-Ins Logged</div>
+        <div class="app-h1">Your Patterns</div>
+
+        <div class="stat-grid">
+          <div class="stat-box"><div class="n" id="statCheckins">0</div><div class="l">Check-ins</div></div>
+          <div class="stat-box"><div class="n" id="statCycles">0</div><div class="l" id="statCyclesLabel">Cycles</div></div>
+          <div class="stat-box"><div class="n" id="statConsistency">0%</div><div class="l">Consistency</div></div>
+        </div>
+
+        <div class="card" id="trendCard">
+          <h3 style="margin-top:2px;">Recent Energy Trend</h3>
+          <div class="evidence pattern"><span class="dot"></span>Last 14 days</div>
+          <div class="bar-chart" id="trendChart" style="height:64px; gap:4px; margin: 14px 4px 4px;"></div>
+          <div class="trend-labels" id="trendLabels"></div>
+          <p class="insight-quote" id="trendInsight" style="margin-top:14px;"></p>
+        </div>
+
+        <div class="card" id="patternsPhaseCard">
+          <h3>Average energy by phase</h3>
+          <div class="evidence pattern"><span class="dot"></span>Your data, not a prediction</div>
+          <div class="bar-chart" id="patternsBarChart">
+            <div class="bar-col"><div class="bar" id="barMenstrual" style="height:4%; background:var(--wine);"></div><div class="bar-label">Menstrual</div></div>
+            <div class="bar-col"><div class="bar" id="barFollicular" style="height:4%; background:var(--moss);"></div><div class="bar-label">Follicular</div></div>
+            <div class="bar-col"><div class="bar" id="barOvulation" style="height:4%; background:var(--moss);"></div><div class="bar-label">Ovulation</div></div>
+            <div class="bar-col"><div class="bar" id="barLuteal" style="height:4%; background:var(--ochre);"></div><div class="bar-label">Luteal</div></div>
+          </div>
+          <p class="insight-quote" id="patternsInsight">Give it a few check-ins and we'll start spilling the tea on your patterns ✨</p>
+        </div>
+
+        <button class="primary-btn" id="patternsCta" style="display:none;" onclick="goTo('screen-today')">Go log today's workout</button>
+      </div>
+    </div>
+
+    <!-- ABOUT / PHILOSOPHY SCREEN -->
+    <!-- SETTINGS SCREEN (gear icon) -->
+    <div class="app-screen" id="screen-settings">
+      <div class="app-content">
+        <div class="settings-back" onclick="goTo('screen-today')">‹ Back to Today</div>
+        <div class="app-h1">Settings</div>
+
+        <div class="card" style="margin-top:0;">
+          <h3 style="margin-top:2px;">App theme</h3>
+          <div class="theme-row" id="themeRow">
+            <div class="theme-swatch" data-theme="sage" onclick="selectTheme('sage')">
+              <div class="dot" style="background:#3F5744;"><span class="check">✓</span></div>
+              <span class="label">Sage</span>
+            </div>
+            <div class="theme-swatch" data-theme="rose" onclick="selectTheme('rose')">
+              <div class="dot" style="background:#A9536B;"><span class="check">✓</span></div>
+              <span class="label">Rose</span>
+            </div>
+            <div class="theme-swatch" data-theme="lavender" onclick="selectTheme('lavender')">
+              <div class="dot" style="background:#6F5F94;"><span class="check">✓</span></div>
+              <span class="label">Lavender</span>
+            </div>
+            <div class="theme-swatch" data-theme="ochre" onclick="selectTheme('ochre')">
+              <div class="dot" style="background:#A9822E;"><span class="check">✓</span></div>
+              <span class="label">Golden</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-item" onclick="goTo('screen-checkin')">
+          <div>
+            <div class="label">Log how today felt</div>
+            <div class="sub">Skip straight to check-in, no workout required first</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+
+        <div class="settings-item" onclick="openEditCycle()">
+          <div>
+            <div class="label">Edit cycle info</div>
+            <div class="sub" id="settingsCycleSub">Not set up yet</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+
+        <div class="settings-item" onclick="goTo('screen-astro')">
+          <div>
+            <div class="label">Manage astro details</div>
+            <div class="sub">Birth date, time, location — the whole cosmic profile</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+
+        <div class="settings-item" onclick="exportData()">
+          <div>
+            <div class="label">Export my data</div>
+            <div class="sub">Download a little backup of everything, just in case 💾</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+
+        <div class="settings-item" onclick="document.getElementById('importFileInput').click()">
+          <div>
+            <div class="label">Restore from backup</div>
+            <div class="sub" id="importStatusSub">Bring your data back from a backup file</div>
+          </div>
+          <span class="arrow">›</span>
+        </div>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importData(event)">
+
+        <!-- Inline cycle edit form, hidden until opened -->
+        <div class="card" id="editCycleCard" style="display:none; margin-top:6px;">
+          <h3 style="margin-top:2px;">Edit cycle info</h3>
+          <div class="chart-field">
+            <label>What should we call you?</label>
+            <input type="text" id="editName" placeholder="Your name">
+          </div>
+          <div class="chart-field">
+            <label>Any of these apply to you?</label>
+            <div class="tag-row" id="editConditions" style="margin: 8px 0 0;">
+              <div class="tag" data-val="irregular">Irregular cycle</div>
+              <div class="tag" data-val="birth-control">On birth control</div>
+              <div class="tag" data-val="perimenopause">Perimenopause</div>
+              <div class="tag" data-val="no-periods">No periods right now</div>
+              <div class="tag" data-val="none">None of these</div>
+            </div>
+          </div>
+          <div class="chart-field" id="editDateField">
+            <label>Last period start date</label>
+            <input type="date" id="editStartDate">
+          </div>
+          <div class="chart-field" id="editLengthField">
+            <label>Average cycle length (days)</label>
+            <input type="number" id="editCycleLength" min="20" max="60">
+          </div>
+          <p class="chart-privacy" id="editNoCycleNote" style="display:none;">No problem at all — cycle predictions are off, and you'll get a simple weekly plan instead. 🌸</p>
+          <div class="chart-field">
+            <label>Strength training experience</label>
+            <div class="tag-row" id="editLevel" style="margin: 8px 0 0;">
+              <div class="tag" data-val="beginner">New / beginner</div>
+              <div class="tag" data-val="intermediate">Some experience</div>
+              <div class="tag" data-val="advanced">Very experienced</div>
+            </div>
+          </div>
+
+          <div class="settings-back" id="phaseLengthToggle" style="justify-content:flex-start; margin-top:6px; margin-bottom:0;" onclick="togglePhaseLengthFields()">
+            Track your cycle closely? <span style="text-decoration:underline; margin-left:4px;">Customize phase lengths ›</span>
+          </div>
+          <div id="phaseLengthFields" style="display:none; margin-top:12px;">
+            <p class="chart-privacy" style="margin-top:0;">Default assumes a ~14-day luteal phase (the more consistent one for most people) and lets your follicular phase absorb the rest of your cycle length. Override any of these if you track ovulation, temping, or know your own numbers.</p>
+            <div class="chart-field">
+              <label>Period length (days)</label>
+              <input type="number" id="editMenstrualLen" min="1" max="10" placeholder="5">
+            </div>
+            <div class="chart-field">
+              <label>Ovulation window (days)</label>
+              <input type="number" id="editOvulationLen" min="1" max="10" placeholder="5">
+            </div>
+            <div class="chart-field">
+              <label>Luteal phase length (days)</label>
+              <input type="number" id="editLutealLen" min="8" max="20" placeholder="14">
+            </div>
+            <p class="chart-privacy">Follicular phase fills in whatever's left of your cycle automatically.</p>
+          </div>
+
+          <button class="primary-btn" onclick="saveCycleEdit()" style="margin-top:10px;">Save changes</button>
+        </div>
+
+        <div class="app-h1" id="philosophySection" style="font-size:20px; margin-top:36px;">Why Tend Is Different</div>
+        <div class="philosophy-item">
+          <div class="mark" style="background:var(--moss);"></div>
+          <div class="content">
+            <h4>Every claim is labeled</h4>
+            <p>Well-established, emerging, or your own logged pattern — never presented with false confidence.</p>
+          </div>
+        </div>
+        <div class="philosophy-item">
+          <div class="mark" style="background:var(--wine);"></div>
+          <div class="content">
+            <h4>No guilt, ever</h4>
+            <p>Low-capacity days get a real swap, not a streak warning or a sad-face notification.</p>
+          </div>
+        </div>
+        <div class="philosophy-item">
+          <div class="mark" style="background:var(--ochre);"></div>
+          <div class="content">
+            <h4>Built for real cycles</h4>
+            <p>If you flag irregular cycles, birth control, or perimenopause during setup, Today adjusts its language to match — phase predictions get treated as a loose guide instead of a confident claim.</p>
+          </div>
+        </div>
+        <div class="philosophy-item">
+          <div class="mark" style="background:var(--ink);"></div>
+          <div class="content">
+            <h4>No "hack" language</h4>
+            <p>Nothing here promises to optimize, unlock, or hack your hormones. Just what tends to help.</p>
+          </div>
+        </div>
+        <div class="philosophy-item">
+          <div class="mark" style="background:var(--stardust);"></div>
+          <div class="content">
+            <h4>Fun stays labeled as fun</h4>
+            <p>The Astro tab is pure vibes, kept separate from anything evidence-tagged — so the fun never gets mistaken for the science.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <button class="tab-item" data-screen="screen-today">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Today
+      </button>
+      <button class="tab-item" data-screen="screen-plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Plan
+      </button>
+      <button class="tab-item" data-screen="screen-patterns">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V10M12 19V5M20 19v-7"/></svg>
+        Patterns
+      </button>
+      <button class="tab-item" data-screen="screen-astro">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12.5A8.5 8.5 0 1 1 11.5 4a6.5 6.5 0 0 0 8.5 8.5z"/></svg>
+        Astro
+      </button>
+    </div>
+  </div>
+
+<script>
+/* ---------- Navigation ---------- */
+/* ---------- Toast + confetti — the "vibe" layer ---------- */
+let toastTimer = null;
+/* ---------- App theme — swaps the primary accent color across the whole app ---------- */
+const THEMES = {
+  sage:     { moss: '#3F5744', mossBg: '#E3E9DE' },
+  rose:     { moss: '#A9536B', mossBg: '#F5E3E8' },
+  lavender: { moss: '#6F5F94', mossBg: '#EAE5F5' },
+  ochre:    { moss: '#A9822E', mossBg: '#F3ECDA' },
+};
+
+function applyTheme(themeName) {
+  const theme = THEMES[themeName] || THEMES.sage;
+  document.documentElement.style.setProperty('--moss', theme.moss);
+  document.documentElement.style.setProperty('--moss-bg', theme.mossBg);
+  document.querySelectorAll('.theme-swatch').forEach(el => {
+    el.classList.toggle('active', el.dataset.theme === themeName);
+  });
+}
+
+async function selectTheme(themeName) {
+  applyTheme(themeName);
+  if (!settings) return;
+  settings = { ...settings, theme: themeName };
+  try { await window.storage.set('settings', JSON.stringify(settings), false); } catch(e) { console.error(e); }
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  toast.textContent = message;
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+}
+
+function fireConfetti() {
+  const colors = ['#3F5744', '#7A3B4E', '#A9822E', '#8D7EA8'];
+  const moon = getMoonPhase(new Date());
+  // Full moon = biggest burst, new moon = smallest — a little astro flavor woven into the celebration itself.
+  const count = moon.name === 'Full Moon' ? 26 : moon.name === 'New Moon' ? 12 : 18;
+  for (let i = 0; i < count; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5 - 0.25);
+    const distance = 80 + Math.random() * 60;
+    piece.style.setProperty('--tx', `${Math.cos(angle) * distance}px`);
+    piece.style.setProperty('--ty', `${Math.sin(angle) * distance - 30}px`);
+    piece.style.setProperty('--tr', `${Math.random() * 360}deg`);
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDelay = `${Math.random() * 0.1}s`;
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 1100);
+  }
+}
+
+const MILESTONES = [1, 5, 10, 25, 50, 100];
+async function checkMilestones() {
+  const total = Object.keys(checkins).length;
+  if (!MILESTONES.includes(total)) return;
+  let shown = [];
+  try {
+    const res = await window.storage.get('milestonesShown', false);
+    if (res && res.value) shown = JSON.parse(res.value);
+  } catch(e) {}
+  if (shown.includes(total)) return;
+  shown.push(total);
+  try { await window.storage.set('milestonesShown', JSON.stringify(shown), false); } catch(e) {}
+
+  let signName = null;
+  if (birthChart && birthChart.dob) {
+    const [y, m, d] = birthChart.dob.split('-').map(Number);
+    signName = getSunSign(m, d).name;
+  }
+
+  const signLabels = { 10: `10 check-ins, ${signName}? Iconic behavior.`, 25: `25 check-ins — very "put together ${signName}" of you.` };
+  const labels = { 1: "First check-in logged! 🎉", 5: "5 check-ins — patterns are starting to show 🌱", 10: "10 check-ins logged! Your Patterns tab is getting good.", 25: "25 check-ins — that's real data 📊", 50: "50 check-ins — you've really built this into a habit ✨", 100: "100 check-ins?! Incredible consistency." };
+  const message = (signName && signLabels[total]) ? signLabels[total] : (labels[total] || `${total} check-ins logged! 🎉`);
+  showToast(message);
+}
+
+function goTo(screenId) {
+  document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.app-screen').forEach(s => s.classList.remove('active'));
+  const tabBtn = document.querySelector(`.tab-item[data-screen="${screenId}"]`);
+  if (tabBtn) tabBtn.classList.add('active');
+  document.getElementById(screenId).classList.add('active');
+  document.querySelector('.screen').scrollTop = 0;
+
+  const fab = document.getElementById('settingsFab');
+  fab.style.display = (screenId === 'screen-onboard') ? 'none' : 'flex';
+
+  if (screenId === 'screen-checkin') renderCheckinContext();
+  if (screenId === 'screen-today') renderToday();
+  if (screenId === 'screen-patterns') renderPatterns();
+  if (screenId === 'screen-swap') renderSwap();
+  if (screenId === 'screen-plan') renderPlan();
+  if (screenId === 'screen-settings') renderSettingsSummary();
+}
+
+function togglePhase(el, evt) {
+  if (evt.target.closest('.plan-day')) return;
+  el.classList.toggle('open');
+}
+function toggleDay(el, evt) {
+  evt.stopPropagation();
+  el.classList.toggle('open');
+}
+
+/* ---------- Date helpers ---------- */
+function fmtDate(d) { return d.toISOString().slice(0,10); }
+function todayStr() { return fmtDate(new Date()); }
+function hashStr(s) { let h = 0; for (let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) >>> 0; } return h; }
+
+/* ---------- Cycle engine ---------- */
+const PHASES = [
+  { key:'menstrual', name:'Menstrual', color:'#B65C6B', evidence:"Hormone levels are at their lowest during this phase for most cycles, which is linked to lower average energy and perceived exertion.", days:[
+    {label:'Rest / gentle walk', type:'rest'},
+    {label:'Freestyle day', type:'freestyle'},
+    {label:'Rest', type:'rest'},
+    {label:'Light Push', type:'push-light'},
+    {label:'Zone 2 run, easy', type:'zone2'},
+  ]},
+  { key:'follicular', name:'Follicular', color:'#7D9463', evidence:"Estrogen is rising through this phase for most cycles, which is linked to modestly better recovery and readiness for harder efforts.", days:[
+    {label:'Pull — building back up', type:'pull'},
+    {label:'Freestyle day', type:'freestyle'},
+    {label:'Legs', type:'legs'},
+    {label:'Freestyle day', type:'freestyle'},
+    {label:'Rest', type:'rest'},
+    {label:'Push — normal working weight', type:'push'},
+    {label:'Interval run', type:'interval'},
+    {label:'Pull', type:'pull'},
+  ]},
+  { key:'ovulation', name:'Ovulation', color:'#C99A3E', evidence:"Estrogen (and briefly testosterone) tend to peak here, associated in some research with modestly better strength and power output.", days:[
+    {label:'Freestyle day', type:'freestyle'},
+    {label:'Legs', type:'legs'},
+    {label:'Freestyle day', type:'freestyle'},
+    {label:'Push — heavy, peak window', type:'push-heavy'},
+    {label:'Interval run or class', type:'interval'},
+  ]},
+  { key:'luteal', name:'Luteal', color:'#7C6A8C', evidence:"Progesterone rises and energy commonly dips through this phase, though how much varies a lot between individuals.", days:[
+    {label:'Pull — heavy, early luteal', type:'pull'},
+    {label:'Legs — heavy, last big push', type:'legs'},
+    {label:'Freestyle day', type:'freestyle'},
+    {label:'Zone 2 run, easy', type:'zone2'},
+    {label:'Rest', type:'rest'},
+    {label:'Push — moderate weight', type:'push'},
+    {label:'Zone 2 run', type:'zone2'},
+    {label:'Pull — moderate', type:'pull'},
+    {label:'Freestyle day', type:'freestyle'},
+    {label:'Legs — light, listen to your body', type:'legs-light'},
+  ]},
+];
+
+const MOVES = {
+  'push': { moves:[['Bench press','4 × 6–8'],['Overhead press','3 × 8–10'],['Incline DB press','3 × 10–12'],['Lateral raises','3 × 12–15'],['Triceps pushdowns','3 × 12–15']], note:'' },
+  'push-light': { moves:[['Bench press','3 × 8–10'],['Overhead press','2 × 10–12'],['Incline DB press','2 × 10–12'],['Lateral raises','2 × 12–15']], note:'~20% less weight than your normal working sets.' },
+  'push-heavy': { moves:[['Bench press','4 × 6–8'],['Overhead press','3 × 8–10'],['Incline DB press','3 × 10–12'],['Lateral raises','3 × 12–15'],['Triceps pushdowns','3 × 12–15']], note:'Peak window — go for a top-set PR if it feels right.' },
+  'pull': { moves:[['Deadlifts','4 × 5–6'],['Rows (BB/DB)','3 × 8–10'],['Lat pulldown / pull-up','3 × 8–10'],['Face pulls','3 × 12–15'],['Biceps curls','3 × 12–15']], note:'' },
+  'legs': { moves:[['Squats','4 × 6–8'],['Romanian deadlifts','4 × 8–10'],['Bulgarian split squats','3 × 8–10/leg'],['Leg press','3 × 10–12'],['Walking lunges','3 × 12/leg'],['Calf raises','3 × 15–20']], note:'Progress squat weight every 1–2 weeks.' },
+  'legs-light': { moves:[['Goblet squats','3 × 12–15'],['Glute bridges','3 × 15'],['Leg press (light)','3 × 12–15'],['Walking lunges','2 × 12/leg']], note:'Lower weight, higher reps — listen to your body.' },
+  'zone2': { moves:[['Warm-up','5 min'],['Conversational pace','20–30 min'],['Cool-down','5 min']], note:'You should be able to talk in full sentences the whole time.' },
+  'interval': { moves:[['Warm-up jog','5 min'],['Hard / easy × 6','1 min / 2 min'],['Cool-down','5 min']], note:'6 rounds of 1 min hard, 2 min easy recovery jog.' },
+  'rest': { moves:[['Full rest, or gentle stretch/walk','—']], note:'No structured training today.' },
+  'freestyle': { moves:[], note:'', freestyle:true },
+};
+
+/* Fitness-level guidance — qualitative, not numeric, since we don't log actual
+   weights. Applies to strength categories only; shown with an asterisk. */
+const LEVEL_NOTES = {
+  beginner: "*New to this: bodyweight or a light, easy-to-control weight. Focus on form, not load.",
+  intermediate: "*Some experience: pick a weight where the last 1–2 reps of each set feel genuinely hard.",
+  advanced: "*Very experienced: load up — your last working set should be close to failure.",
+};
+const STRENGTH_TYPES = ['push','push-light','push-heavy','pull','legs','legs-light'];
+function getLevelNote(workoutType, level) {
+  if (!STRENGTH_TYPES.includes(workoutType)) return '';
+  return LEVEL_NOTES[level] || LEVEL_NOTES['intermediate'];
+}
+
+let settings = null;       // { startDate, cycleLength, conditions: [] }
+let birthChart = null;     // { dob, tob, loc }
+let checkins = {};         // { 'YYYY-MM-DD': { energy, difficulty, phaseKey } }
+let swaps = {};            // { 'YYYY-MM-DD': 'light' | 'rest' }
+
+/* Single source of truth for phase boundaries — used by both the live Today
+   engine and the Plan tab, so they can never disagree. Medically-standard
+   default: luteal phase is the more consistent one (~14 days), so it's fixed
+   by default and Follicular is the phase that flexes. Override via Settings
+   for anyone who tracks their own numbers closely. */
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function computePhaseBounds(cycleLength, phaseLengths) {
+  const pl = phaseLengths || {};
+  const menstrualLen = pl.menstrual || 5;
+  const ovulationLen = pl.ovulation || 5;
+  const lutealLen = pl.luteal || 14;
+  const follicularLen = Math.max(1, cycleLength - menstrualLen - ovulationLen - lutealLen);
+
+  const menstrualEnd = menstrualLen;
+  const follicularEnd = menstrualEnd + follicularLen;
+  const ovulationEnd = follicularEnd + ovulationLen;
+  return [
+    { start:1, end: menstrualEnd },
+    { start: menstrualEnd+1, end: follicularEnd },
+    { start: follicularEnd+1, end: ovulationEnd },
+    { start: ovulationEnd+1, end: Math.max(ovulationEnd+1, cycleLength) },
+  ];
+}
+
+/* Simple recurring weekly plan for people not currently syncing to a cycle
+   (continuous birth control, post-menopause, amenorrhea, etc). No hormonal
+   phase claims — just a sensible weekly structure. */
+const NO_CYCLE_PLAN = [
+  { label: 'Rest', type: 'rest' },        // Sunday
+  { label: 'Push', type: 'push' },        // Monday
+  { label: 'Pull', type: 'pull' },        // Tuesday
+  { label: 'Legs', type: 'legs' },        // Wednesday
+  { label: 'Zone 2 run', type: 'zone2' }, // Thursday
+  { label: 'Freestyle day', type: 'freestyle' }, // Friday
+  { label: 'Interval run', type: 'interval' },   // Saturday
+];
+const NO_CYCLE_PHASE = { key: 'none', name: 'Weekly Plan', evidence: "You're not currently syncing to a cycle, so this follows a simple recurring weekly structure instead of predicted phases." };
+
+function getCycleInfo(dateStr) {
+  if (!settings) return null;
+
+  if (settings.noCycleMode) {
+    const d = new Date(dateStr + 'T00:00:00');
+    const workout = NO_CYCLE_PLAN[d.getDay()];
+    return { cycleDay: null, phase: NO_CYCLE_PHASE, workout };
+  }
+
+  const start = new Date(settings.startDate + 'T00:00:00');
+  const target = new Date(dateStr + 'T00:00:00');
+  const diffDays = Math.floor((target - start) / 86400000);
+  const cycleLen = settings.cycleLength;
+  let cycleDay = ((diffDays % cycleLen) + cycleLen) % cycleLen + 1;
+
+  const bounds = computePhaseBounds(cycleLen, settings.phaseLengths);
+  let phaseIdx = 3, dayInPhase = 0;
+  for (let i=0;i<bounds.length;i++) {
+    if (cycleDay >= bounds[i].start && cycleDay <= bounds[i].end) {
+      phaseIdx = i; dayInPhase = cycleDay - bounds[i].start; break;
+    }
+  }
+  const phase = PHASES[phaseIdx];
+  const workout = phase.days[dayInPhase % phase.days.length];
+  return { cycleDay, phase, workout };
+}
+
+/* ---------- Moon phase (real astronomical calculation) ---------- */
+function getMoonPhase(date) {
+  const synodic = 29.53058867;
+  const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+  let days = (date.getTime() - knownNewMoon) / 86400000;
+  let ageDays = days % synodic;
+  if (ageDays < 0) ageDays += synodic;
+  const frac = ageDays / synodic;
+
+  const stages = [
+    { max:0.0625, name:'New Moon', sub:"A fresh-start feeling. Good day to set an intention for the cycle ahead." },
+    { max:0.1875, name:'Waxing Crescent', sub:"Quiet building energy. Small consistent steps count more than big pushes today." },
+    { max:0.3125, name:'First Quarter', sub:"A little friction is normal here — push through it, don't read it as a sign to stop." },
+    { max:0.4375, name:'Waxing Gibbous', sub:"Building energy, almost-there feeling. Good day for finishing something you started." },
+    { max:0.5625, name:'Full Moon', sub:"Big, illuminated energy. Things may feel more emotionally intense — notice it, don't fight it." },
+    { max:0.6875, name:'Waning Gibbous', sub:"Reflective energy. A good day to log how the last stretch actually felt." },
+    { max:0.8125, name:'Last Quarter', sub:"Release energy. Fine to let go of a plan that isn't working and adjust." },
+    { max:0.9375, name:'Waning Crescent', sub:"Rest-leaning energy. Low-key days are productive too." },
+    { max:1.01, name:'New Moon', sub:"A fresh-start feeling. Good day to set an intention for the cycle ahead." },
+  ];
+  const stage = stages.find(s => frac <= s.max);
+  return { name: stage.name, sub: stage.sub, frac, ageDays };
+}
+
+/* ---------- Zodiac ---------- */
+const ZODIAC = [
+  { name:'Capricorn', glyph:'♑', dates:'Dec 22 – Jan 19', from:[12,22], to:[1,19] },
+  { name:'Aquarius', glyph:'♒', dates:'Jan 20 – Feb 18', from:[1,20], to:[2,18] },
+  { name:'Pisces', glyph:'♓', dates:'Feb 19 – Mar 20', from:[2,19], to:[3,20] },
+  { name:'Aries', glyph:'♈', dates:'Mar 21 – Apr 19', from:[3,21], to:[4,19] },
+  { name:'Taurus', glyph:'♉', dates:'Apr 20 – May 20', from:[4,20], to:[5,20] },
+  { name:'Gemini', glyph:'♊', dates:'May 21 – Jun 20', from:[5,21], to:[6,20] },
+  { name:'Cancer', glyph:'♋', dates:'Jun 21 – Jul 22', from:[6,21], to:[7,22] },
+  { name:'Leo', glyph:'♌', dates:'Jul 23 – Aug 22', from:[7,23], to:[8,22] },
+  { name:'Virgo', glyph:'♍', dates:'Aug 23 – Sep 22', from:[8,23], to:[9,22] },
+  { name:'Libra', glyph:'♎', dates:'Sep 23 – Oct 22', from:[9,23], to:[10,22] },
+  { name:'Scorpio', glyph:'♏', dates:'Oct 23 – Nov 21', from:[10,23], to:[11,21] },
+  { name:'Sagittarius', glyph:'♐', dates:'Nov 22 – Dec 21', from:[11,22], to:[12,21] },
+];
+function getSunSign(month, day) {
+  for (const z of ZODIAC) {
+    const [fm, fd] = z.from, [tm, td] = z.to;
+    if (fm === tm) { if (month === fm && day >= fd && day <= td) return z; }
+    else { if ((month === fm && day >= fd) || (month === tm && day <= td)) return z; }
+  }
+  return ZODIAC[0];
+}
+
+/* ---------- Rising sign — real astronomical calculation, no paid API ---------- */
+function toJulianDate(date) { return date.getTime() / 86400000 + 2440587.5; }
+
+function obliquityDeg(JD) {
+  const T = (JD - 2451545.0) / 36525;
+  const eps0 = 23 + 26/60 + 21.448/3600;
+  return eps0 - (46.8150*T + 0.00059*T*T - 0.001813*T*T*T)/3600;
+}
+
+function gmstDegrees(JD) {
+  const T = (JD - 2451545.0) / 36525;
+  let gmst = 280.46061837 + 360.98564736629*(JD - 2451545.0) + 0.000387933*T*T - (T*T*T)/38710000;
+  gmst = gmst % 360;
+  if (gmst < 0) gmst += 360;
+  return gmst;
+}
+
+function deg2rad(d) { return d * Math.PI / 180; }
+function rad2deg(r) { return r * 180 / Math.PI; }
+
+function computeAscendantLongitude(dateUTC, lat, lon) {
+  const JD = toJulianDate(dateUTC);
+  const eps = deg2rad(obliquityDeg(JD));
+  const gmst = gmstDegrees(JD);
+  let lst = (gmst + lon) % 360;
+  if (lst < 0) lst += 360;
+  const lstRad = deg2rad(lst);
+  const latRad = deg2rad(lat);
+
+  let asc = Math.atan2(-Math.cos(lstRad), Math.sin(eps)*Math.tan(latRad) + Math.cos(eps)*Math.sin(lstRad));
+  asc = rad2deg(asc);
+  if (asc < 0) asc += 360;
+  return asc;
+}
+
+const ZODIAC_ORDER = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+function zodiacFromLongitude(lonDeg) {
+  const idx = Math.floor(((lonDeg % 360) + 360) % 360 / 30);
+  return ZODIAC_ORDER[idx];
+}
+
+/* Free location search via OpenStreetMap Nominatim — no API key required.
+   Runs in the visitor's browser, not this dev environment, so it only
+   works once the app is actually hosted and opened over the internet. */
+async function searchLocations(query) {
+  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&q=${encodeURIComponent(query)}`;
+  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if (!res.ok) throw new Error('Location search failed');
+  return await res.json();
+}
+
+function shortLabelFor(result) {
+  const a = result.address || {};
+  const place = a.city || a.town || a.village || a.hamlet || a.county || result.display_name.split(',')[0];
+  const region = a.state || a.region || '';
+  const country = a.country || '';
+  return [place, region, country].filter(Boolean).join(', ');
+}
+
+/* Approximate standard time zone from longitude (15° per hour). This does NOT
+   know political timezone boundaries or historical DST rules — it's a
+   best-effort estimate. The DST checkbox lets the person correct the most
+   common source of error (an hour off during daylight saving time). */
+function approxUtcOffsetHours(lon, dstInEffect) {
+  let offset = Math.round(lon / 15);
+  if (dstInEffect) offset += 1;
+  return offset;
+}
+
+async function computeRisingSignLocal(dob, tob, lat, lon, dstInEffect) {
+  const [y, m, d] = dob.split('-').map(Number);
+  const [hh, mm] = tob.split(':').map(Number);
+  const offset = approxUtcOffsetHours(lon, dstInEffect);
+  // Local clock time = UTC + offset, so UTC = local - offset.
+  const dateUTC = new Date(Date.UTC(y, m-1, d, hh - offset, mm, 0));
+  const ascLon = computeAscendantLongitude(dateUTC, lat, lon);
+  return zodiacFromLongitude(ascLon);
+}
+
+/* Real API path — calls a Netlify Function that holds the Prokerala secret
+   server-side (never exposed to the browser). Falls back to the local
+   sidereal-time estimate if the function isn't deployed yet or errors out,
+   so the app never breaks even before the backend is set up. */
+async function computeRisingSign(dob, tob, lat, lon, dstInEffect) {
+  try {
+    const res = await fetch('/.netlify/functions/rising-sign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dob, tob, lat, lon }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.sign) return data.sign;
+    }
+    console.warn('Prokerala function unavailable or returned no sign — falling back to local estimate.');
+  } catch (e) {
+    console.warn('Prokerala function unreachable — falling back to local estimate.', e);
+  }
+  return computeRisingSignLocal(dob, tob, lat, lon, dstInEffect);
+}
+
+/* ---------- Daily horoscope (deterministic per date+sign — see note to user) ---------- */
+const HOROSCOPES = {
+  'Aries': ["Bold energy today — good day to add weight instead of holding back.","Impatient energy. Get the workout done early before the day talks you out of it.","Competitive streak today — a great day for intervals.","Quick to frustrate today. If a set feels off, drop the weight and move on."],
+  'Taurus': ["Steady and grounded. Trust the plan, no need to push past it today.","Comfort-seeking mood. Familiar movements will feel better than anything new today.","Stubborn energy — good for grinding through a heavy set.","Slow and deliberate today. Favor form over speed."],
+  'Gemini': ["Restless energy — a variety day. Mix it up if the plan feels stale.","Chatty, social mood. A class today might beat solo training.","Scattered focus. Shorter, sharper sets over long grinding ones.","Curious energy — good day to try a new movement variation."],
+  'Cancer': ["Tender energy today. If it's a rest day, actually let yourself rest.","Homebody mood. A home workout might feel better than the gym today.","Sensitive to how today feels physically — listen closer than usual.","Nurturing energy. Good day to be gentle with yourself either way."],
+  'Leo': ["Big \"main character\" energy building. A great day to show up for yourself.",'Confident, showy mood — a good day to chase a PR.',"Warm, generous energy. A great day for a class with a friend.","Pride is up today. Don't let ego add weight you're not ready for."],
+  'Virgo': ["Detail-oriented mood — a good day to focus on form over max weight.","Organized energy. A good day to actually follow the plan as written.","A little self-critical today — remember progress isn't always visible day to day.","Practical mood. Skip the extras, just do the basics well."],
+  'Libra': ["Balance-seeking energy. Pair today's workout with something that feels good after, too.","Indecisive mood — the swap option exists for exactly today.","Social energy. A class or workout buddy will help today.","Aesthetic-minded today. Notice how the movement feels, not just how it looks."],
+  'Scorpio': ["Intense, focused energy — channel it into today's hardest set.","All-or-nothing mood. Watch for overdoing it today.","Private, internal energy. Solo training suits today better than a class.","Transformative mood — good day to notice how far you've actually come."],
+  'Sagittarius': ["Adventurous mood. If a class is on the plan today, this is the day for it.","Restless for novelty — try switching up your usual playlist or route.","Optimistic energy. Good day to set a new small goal.","Freedom-loving mood. Don't over-structure today if it's not landing."],
+  'Capricorn': ["Disciplined energy — you don't need motivation today, just the plan.","Ambitious mood. Good day to track a number you care about.","A little all-work energy today — remember rest is part of the plan too.","Patient, long-game mindset. Today is one brick, not the whole wall."],
+  'Aquarius': ["A little unpredictable. Fine to swap today's workout if something else calls to you.","Independent streak — solo training suits today.","Idea-driven mood. Good day to try a workout format you've been curious about.","Detached energy today. Just showing up counts, intensity is optional."],
+  'Pisces': ["Dreamy, low-pressure energy. Gentle movement over intensity today.","Emotionally tuned-in today — check in with how your body actually feels.","Imaginative mood. Music or visualization might help today's session.","A little foggy today. Simple and short beats ambitious and skipped."],
+};
+function getDailyHoroscope(signName, dateStr) {
+  const lines = HOROSCOPES[signName] || ["The universe is feeling neutral today."];
+  const idx = hashStr(dateStr + signName) % lines.length;
+  return lines[idx];
+}
+
+/* ---------- Daily tarot-style pull (deterministic per date) ---------- */
+const TAROT = [
+  { name:'The Sun', glyph:'☀️', line:'Main character energy building. A great day to actually show up instead of talking yourself out of it.' },
+  { name:'The Star', glyph:'⭐', line:'Hopeful, quiet-confidence energy. Trust the process today, even on a lighter day.' },
+  { name:'Strength', glyph:'🦁', line:'Gentle power, not force. Today rewards steady effort over max intensity.' },
+  { name:'The Chariot', glyph:'🐎', line:'Forward-driving energy. Good day to push a little past your comfort zone.' },
+  { name:'The Empress', glyph:'🌿', line:'Nurturing, abundant energy. A good day to be kind to your body, whatever that means today.' },
+  { name:'Temperance', glyph:'⚖️', line:'Balance is the theme. Neither skip it nor overdo it — moderate is right today.' },
+  { name:'The World', glyph:'🌍', line:'Completion energy. A good day to close out something you\'ve been building toward.' },
+  { name:'The Fool', glyph:'🌀', line:'Fresh-start energy. No pressure for perfection — just begin.' },
+  { name:'Wheel of Fortune', glyph:'🎡', line:'Things are shifting. If today feels different from yesterday, that\'s expected, not a problem.' },
+  { name:'The Hermit', glyph:'🕯️', line:'Inward, quiet energy. A solo session might suit you better than a class today.' },
+  { name:'Justice', glyph:'⚔️', line:'Fair-and-square energy. Today\'s a good day for an honest check-in with yourself.' },
+  { name:'The Magician', glyph:'✨', line:'You have everything you need today. No excuses, just execution.' },
+];
+function getDailyTarot(dateStr) {
+  const idx = hashStr(dateStr + 'tarot') % TAROT.length;
+  return TAROT[idx];
+}
+
+/* ---------- Storage ---------- */
+async function loadAll() {
+  try {
+    const s = await window.storage.get('settings', false);
+    if (s && s.value) settings = JSON.parse(s.value);
+  } catch(e) {}
+  try {
+    const p = await window.storage.get('philosophyDismissed', false);
+    if (p && p.value === 'true') philosophyDismissed = true;
+  } catch(e) {}
+  try {
+    const b = await window.storage.get('birthchart', false);
+    if (b && b.value) birthChart = JSON.parse(b.value);
+  } catch(e) {}
+  try {
+    const list = await window.storage.list('checkin:', false);
+    if (list && list.keys) {
+      for (const k of list.keys) {
+        const res = await window.storage.get(k, false);
+        if (res && res.value) checkins[k.replace('checkin:','')] = JSON.parse(res.value);
+      }
+    }
+  } catch(e) {}
+  try {
+    const list = await window.storage.list('swap:', false);
+    if (list && list.keys) {
+      for (const k of list.keys) {
+        const res = await window.storage.get(k, false);
+        if (res && res.value) swaps[k.replace('swap:','')] = res.value;
+      }
+    }
+  } catch(e) {}
+}
+
+/* ---------- Onboarding ---------- */
+function updateOnbFieldVisibility() {
+  const noPeriods = !!document.querySelector('#onbConditions .tag[data-val="no-periods"].selected');
+  document.getElementById('onbDateField').style.display = noPeriods ? 'none' : 'block';
+  document.getElementById('onbLengthField').style.display = noPeriods ? 'none' : 'block';
+  document.getElementById('onbNoCycleNote').style.display = noPeriods ? 'block' : 'none';
+}
+
+document.querySelectorAll('#onbConditions .tag').forEach(tag => {
+  tag.addEventListener('click', () => {
+    if (tag.dataset.val === 'none') {
+      document.querySelectorAll('#onbConditions .tag').forEach(t => t.classList.remove('selected'));
+      tag.classList.add('selected');
+    } else {
+      document.querySelector('#onbConditions .tag[data-val="none"]').classList.remove('selected');
+      tag.classList.toggle('selected');
+    }
+    updateOnbFieldVisibility();
+  });
+});
+
+document.getElementById('onbContinueBtn').addEventListener('click', async () => {
+  const name = document.getElementById('onbName').value.trim();
+  const conditions = Array.from(document.querySelectorAll('#onbConditions .tag.selected')).map(t => t.dataset.val);
+  const noCycleMode = conditions.includes('no-periods');
+  const startDate = document.getElementById('onbStartDate').value;
+  const cycleLength = parseInt(document.getElementById('onbCycleLength').value, 10) || 29;
+  if (!noCycleMode && !startDate) { alert('Just need your last period start date to get going! 💛'); return; }
+  const levelTag = document.querySelector('#onbLevel .tag.selected');
+  const fitnessLevel = levelTag ? levelTag.dataset.val : 'intermediate';
+  settings = { name, startDate: noCycleMode ? '' : startDate, cycleLength, conditions, fitnessLevel, noCycleMode };
+  try { await window.storage.set('settings', JSON.stringify(settings), false); } catch(e) { console.error(e); }
+  renderToday();
+  renderPatterns();
+  goTo('screen-today');
+});
+
+/* ---------- Settings: cycle info editing ---------- */
+/* ---------- Backup & Restore ----------
+   Everything lives only in this browser's storage otherwise — export gives
+   people a real file they can keep, and restore lets them bring it back on
+   a new device or after clearing browser data. */
+/* ---------- Recent Energy Trend — last 14 calendar days, real logged data ---------- */
+const ENERGY_COLORS = { 1:'var(--wine)', 2:'#C98A75', 3:'var(--ochre)', 4:'#8FAE6E', 5:'var(--moss)' };
+
+function renderTrendChart() {
+  const chart = document.getElementById('trendChart');
+  const labels = document.getElementById('trendLabels');
+  chart.innerHTML = '';
+  labels.innerHTML = '';
+
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+
+  let loggedCount = 0;
+  let sumEnergy = 0;
+
+  days.forEach(d => {
+    const ds = fmtDate(d);
+    const entry = checkins[ds];
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    if (entry) {
+      loggedCount++;
+      sumEnergy += entry.energy;
+      bar.style.height = Math.max(8, (entry.energy / 5) * 100) + '%';
+      bar.style.background = ENERGY_COLORS[entry.energy] || 'var(--moss)';
+      bar.title = `${ds}: energy ${entry.energy}/5`;
+    } else {
+      bar.classList.add('no-log');
+      bar.style.height = '6%';
+    }
+    col.appendChild(bar);
+    chart.appendChild(col);
+
+    const lbl = document.createElement('span');
+    lbl.textContent = d.getDate();
+    labels.appendChild(lbl);
+  });
+
+  const insight = document.getElementById('trendInsight');
+  if (loggedCount === 0) {
+    insight.textContent = "This space is just waiting to fill up with you 💫";
+  } else {
+    const avg = (sumEnergy / loggedCount).toFixed(1);
+    insight.textContent = `${loggedCount} of the last 14 days logged, averaging ${avg}/5 energy.`;
+  }
+}
+
+async function exportData() {
+  try {
+    const checkinList = await window.storage.list('checkin:', false);
+    const swapList = await window.storage.list('swap:', false);
+    const exportedCheckins = {};
+    const exportedSwaps = {};
+    if (checkinList && checkinList.keys) {
+      for (const k of checkinList.keys) {
+        const res = await window.storage.get(k, false);
+        if (res && res.value) exportedCheckins[k.replace('checkin:', '')] = JSON.parse(res.value);
+      }
+    }
+    if (swapList && swapList.keys) {
+      for (const k of swapList.keys) {
+        const res = await window.storage.get(k, false);
+        if (res && res.value) exportedSwaps[k.replace('swap:', '')] = res.value;
+      }
+    }
+
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      appVersion: 'tend-v1',
+      settings: settings || null,
+      birthChart: birthChart || null,
+      checkins: exportedCheckins,
+      swaps: exportedSwaps,
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStamp = todayStr();
+    a.href = url;
+    a.download = `tend-backup-${dateStamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (e) {
+    console.error('Export failed', e);
+    alert("Export failed — please try again.");
+  }
+}
+
+function importData(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    let payload;
+    try {
+      payload = JSON.parse(reader.result);
+    } catch (e) {
+      alert("That file doesn't look like a valid Tend backup.");
+      return;
+    }
+    if (!payload || typeof payload !== 'object' || !('checkins' in payload)) {
+      alert("That file doesn't look like a valid Tend backup.");
+      return;
+    }
+
+    const confirmed = confirm("Restoring will replace your current data on this device with the backup's data. Continue?");
+    if (!confirmed) { evt.target.value = ''; return; }
+
+    try {
+      if (payload.settings) {
+        settings = payload.settings;
+        await window.storage.set('settings', JSON.stringify(settings), false);
+      }
+      if (payload.birthChart) {
+        birthChart = payload.birthChart;
+        await window.storage.set('birthchart', JSON.stringify(birthChart), false);
+      }
+
+      const oldCheckinDates = Object.keys(checkins);
+      const oldSwapDates = Object.keys(swaps);
+      const newCheckins = payload.checkins || {};
+      const newSwaps = payload.swaps || {};
+
+      for (const date of oldCheckinDates) {
+        if (!(date in newCheckins)) { try { await window.storage.delete('checkin:' + date, false); } catch(e) {} }
+      }
+      for (const date of oldSwapDates) {
+        if (!(date in newSwaps)) { try { await window.storage.delete('swap:' + date, false); } catch(e) {} }
+      }
+
+      checkins = newCheckins;
+      for (const [date, entry] of Object.entries(checkins)) {
+        await window.storage.set('checkin:' + date, JSON.stringify(entry), false);
+      }
+      swaps = newSwaps;
+      for (const [date, type] of Object.entries(swaps)) {
+        await window.storage.set('swap:' + date, type, false);
+      }
+
+      document.getElementById('importStatusSub').textContent = `Restored ${Object.keys(checkins).length} check-ins from backup ✓`;
+      renderSettingsSummary();
+      renderToday();
+      renderPatterns();
+      renderAstro();
+      alert("Backup restored! Welcome back, all your data is here. 💾");
+    } catch (e) {
+      console.error('Import failed', e);
+      alert("Something went wrong restoring that backup. Your existing data hasn't been changed.");
+    }
+    evt.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function renderSettingsSummary() {
+  const sub = document.getElementById('settingsCycleSub');
+  if (settings && settings.noCycleMode) {
+    const levelLabel = settings.fitnessLevel ? ` · ${settings.fitnessLevel}` : '';
+    sub.textContent = `Weekly plan mode — no cycle tracking${levelLabel}`;
+  } else if (settings) {
+    const condLabel = (settings.conditions && settings.conditions.length && settings.conditions[0] !== 'none')
+      ? ` · ${settings.conditions.join(', ')}` : '';
+    const levelLabel = settings.fitnessLevel ? ` · ${settings.fitnessLevel}` : '';
+    const customLabel = settings.phaseLengths ? ' · custom phase lengths' : '';
+    sub.textContent = `Started ${settings.startDate} · ${settings.cycleLength}-day cycle${condLabel}${levelLabel}${customLabel}`;
+  } else {
+    sub.textContent = 'Not set up yet — tap to add your cycle info';
+  }
+  document.getElementById('editCycleCard').style.display = 'none';
+}
+
+function openEditCycle() {
+  const card = document.getElementById('editCycleCard');
+  const isOpen = card.style.display === 'block';
+  card.style.display = isOpen ? 'none' : 'block';
+  if (!isOpen) {
+    document.getElementById('editName').value = settings ? (settings.name || '') : '';
+    document.getElementById('editStartDate').value = settings ? settings.startDate : '';
+    document.getElementById('editCycleLength').value = settings ? settings.cycleLength : 29;
+    document.querySelectorAll('#editConditions .tag').forEach(t => t.classList.remove('selected'));
+    if (settings && settings.conditions) {
+      settings.conditions.forEach(c => {
+        const tag = document.querySelector(`#editConditions .tag[data-val="${c}"]`);
+        if (tag) tag.classList.add('selected');
+      });
+    }
+    document.querySelectorAll('#editLevel .tag').forEach(t => t.classList.remove('selected'));
+    const lvl = (settings && settings.fitnessLevel) ? settings.fitnessLevel : 'intermediate';
+    const lvlTag = document.querySelector(`#editLevel .tag[data-val="${lvl}"]`);
+    if (lvlTag) lvlTag.classList.add('selected');
+
+    const pl = (settings && settings.phaseLengths) || {};
+    document.getElementById('editMenstrualLen').value = pl.menstrual || '';
+    document.getElementById('editOvulationLen').value = pl.ovulation || '';
+    document.getElementById('editLutealLen').value = pl.luteal || '';
+    const hasCustom = pl.menstrual || pl.ovulation || pl.luteal;
+    document.getElementById('phaseLengthFields').style.display = hasCustom ? 'block' : 'none';
+    document.getElementById('phaseLengthToggle').style.display = hasCustom ? 'none' : 'flex';
+
+    updateEditFieldVisibility();
+    card.scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+}
+
+function updateEditFieldVisibility() {
+  const noPeriods = !!document.querySelector('#editConditions .tag[data-val="no-periods"].selected');
+  document.getElementById('editDateField').style.display = noPeriods ? 'none' : 'block';
+  document.getElementById('editLengthField').style.display = noPeriods ? 'none' : 'block';
+  document.getElementById('editNoCycleNote').style.display = noPeriods ? 'block' : 'none';
+  const plToggle = document.getElementById('phaseLengthToggle');
+  const plFields = document.getElementById('phaseLengthFields');
+  if (noPeriods) { plToggle.style.display = 'none'; plFields.style.display = 'none'; }
+}
+
+function togglePhaseLengthFields() {
+  const fields = document.getElementById('phaseLengthFields');
+  const toggle = document.getElementById('phaseLengthToggle');
+  const isOpen = fields.style.display === 'block';
+  fields.style.display = isOpen ? 'none' : 'block';
+  toggle.style.display = isOpen ? 'flex' : 'none';
+}
+
+document.querySelectorAll('#editConditions .tag').forEach(tag => {
+  tag.addEventListener('click', () => {
+    if (tag.dataset.val === 'none') {
+      document.querySelectorAll('#editConditions .tag').forEach(t => t.classList.remove('selected'));
+      tag.classList.add('selected');
+    } else {
+      const noneTag = document.querySelector('#editConditions .tag[data-val="none"]');
+      if (noneTag) noneTag.classList.remove('selected');
+      tag.classList.toggle('selected');
+    }
+    updateEditFieldVisibility();
+  });
+});
+
+let philosophyDismissed = false;
+
+function goToPhilosophy(evt) {
+  if (evt.target.tagName === 'BUTTON') return; // dismiss button handled separately
+  goTo('screen-settings');
+  setTimeout(() => {
+    const el = document.getElementById('philosophySection');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 50);
+}
+
+async function dismissPhilosophyTeaser(evt) {
+  evt.stopPropagation();
+  philosophyDismissed = true;
+  document.getElementById('philosophyTeaser').style.display = 'none';
+  try { await window.storage.set('philosophyDismissed', 'true', false); } catch(e) { console.error(e); }
+}
+
+/* One-tap self-correction: if a period arrives earlier/later than predicted,
+   re-anchor the cycle instead of forcing a trip into Settings to edit the date. */
+async function logPeriodStartedToday() {
+  if (!settings) return;
+  const confirmed = confirm("Log today as Day 1 of a new cycle? This updates all your phase predictions going forward.");
+  if (!confirmed) return;
+  settings = { ...settings, startDate: todayStr() };
+  try { await window.storage.set('settings', JSON.stringify(settings), false); } catch(e) { console.error(e); }
+  renderToday();
+  renderPatterns();
+}
+
+async function saveCycleEdit() {
+  const name = document.getElementById('editName').value.trim();
+  const conditions = Array.from(document.querySelectorAll('#editConditions .tag.selected')).map(t => t.dataset.val);
+  const noCycleMode = conditions.includes('no-periods');
+  const startDate = document.getElementById('editStartDate').value;
+  const cycleLength = parseInt(document.getElementById('editCycleLength').value, 10) || 29;
+  if (!noCycleMode && !startDate) { alert('Just need your last period start date first!'); return; }
+  const levelTag = document.querySelector('#editLevel .tag.selected');
+  const fitnessLevel = levelTag ? levelTag.dataset.val : (settings ? settings.fitnessLevel : 'intermediate');
+
+  let phaseLengths = undefined;
+  if (!noCycleMode) {
+    const mLen = parseInt(document.getElementById('editMenstrualLen').value, 10) || 0;
+    const oLen = parseInt(document.getElementById('editOvulationLen').value, 10) || 0;
+    const lLen = parseInt(document.getElementById('editLutealLen').value, 10) || 0;
+    if (mLen || oLen || lLen) {
+      const menstrual = mLen || 5, ovulation = oLen || 5, luteal = lLen || 14;
+      if (menstrual + ovulation + luteal >= cycleLength) {
+        alert(`Those phase lengths (${menstrual + ovulation + luteal} days) add up to more than your ${cycleLength}-day cycle — leaving no room for a follicular phase. Please lower one of them.`);
+        return;
+      }
+      phaseLengths = { menstrual, ovulation, luteal };
+    }
+  }
+
+  settings = { name, startDate: noCycleMode ? '' : startDate, cycleLength, conditions, fitnessLevel, phaseLengths, noCycleMode };
+  try { await window.storage.set('settings', JSON.stringify(settings), false); } catch(e) { console.error(e); }
+  renderSettingsSummary();
+  renderToday();
+  renderPatterns();
+  document.getElementById('editCycleCard').style.display = 'none';
+}
+
+/* ---------- Astro: reveal & save birth chart ---------- */
+let selectedGeo = null; // { lat, lon, label } — set only when the person picks a real result from the dropdown
+
+async function calculateAndSaveRising() {
+  if (!birthChart || !birthChart.tob || !birthChart.lat || birthChart.lon === undefined) return;
+  const risingEl = document.getElementById('detailRising');
+  if (risingEl) risingEl.textContent = 'Consulting the stars…';
+  try {
+    const rising = await computeRisingSign(birthChart.dob, birthChart.tob, birthChart.lat, birthChart.lon, !!birthChart.dst);
+    birthChart.risingSign = rising;
+    try { await window.storage.set('birthchart', JSON.stringify(birthChart), false); } catch(e) { console.error(e); }
+    if (risingEl) risingEl.textContent = rising;
+  } catch (e) {
+    console.error('Rising sign calculation failed', e);
+    if (risingEl) risingEl.textContent = "Couldn't calculate that — double check the time and try again";
+  }
+}
+
+async function revealSign() {
+  const dob = document.getElementById('dobInput').value;
+  if (!dob) { alert('Add your birthday first so we can reveal your sign 🔮'); return; }
+  const tob = document.getElementById('tobInput').value;
+  const locTyped = document.getElementById('locInput').value;
+  const dst = document.getElementById('dstCheckbox').checked;
+
+  if (tob && locTyped && !selectedGeo) {
+    alert('Pick your city from the list so the stars line up right ✨');
+    return;
+  }
+
+  birthChart = { dob, tob, loc: locTyped, dst };
+  if (selectedGeo) {
+    birthChart.lat = selectedGeo.lat;
+    birthChart.lon = selectedGeo.lon;
+    birthChart.loc = selectedGeo.label;
+  }
+
+  try { await window.storage.set('birthchart', JSON.stringify(birthChart), false); } catch(e) { console.error(e); }
+
+  renderAstro();
+  renderToday();
+
+  if (tob && selectedGeo) await calculateAndSaveRising();
+}
+
+/* ---------- Location autocomplete ---------- */
+let locSearchTimer = null;
+const locInputEl = document.getElementById('locInput');
+const locResultsEl = document.getElementById('locResults');
+const locConfirmedEl = document.getElementById('locConfirmed');
+
+locInputEl.addEventListener('input', () => {
+  selectedGeo = null;
+  locConfirmedEl.style.display = 'none';
+  const q = locInputEl.value.trim();
+  clearTimeout(locSearchTimer);
+  if (q.length < 3) { locResultsEl.classList.remove('show'); locResultsEl.innerHTML = ''; return; }
+  locSearchTimer = setTimeout(async () => {
+    try {
+      const results = await searchLocations(q);
+      locResultsEl.innerHTML = '';
+      if (!results || !results.length) {
+        locResultsEl.innerHTML = '<div class="loc-result-empty">No matches — try a nearby bigger city</div>';
+      } else {
+        results.forEach(r => {
+          const label = shortLabelFor(r);
+          const item = document.createElement('div');
+          item.className = 'loc-result-item';
+          item.textContent = label;
+          item.addEventListener('click', () => {
+            selectedGeo = { lat: parseFloat(r.lat), lon: parseFloat(r.lon), label };
+            locInputEl.value = label;
+            locResultsEl.classList.remove('show');
+            locConfirmedEl.style.display = 'flex';
+          });
+          locResultsEl.appendChild(item);
+        });
+      }
+      locResultsEl.classList.add('show');
+    } catch (e) {
+      console.error('Location search failed', e);
+      locResultsEl.innerHTML = '<div class="loc-result-empty">Search failed — check your connection</div>';
+      locResultsEl.classList.add('show');
+    }
+  }, 400);
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.chart-field')) locResultsEl.classList.remove('show');
+});
+
+function toggleRisingFields() {
+  const fields = document.getElementById('risingFields');
+  const toggle = document.getElementById('risingToggle');
+  const isOpen = fields.style.display === 'block';
+  fields.style.display = isOpen ? 'none' : 'block';
+  toggle.style.display = isOpen ? 'flex' : 'none';
+}
+
+function editChart() {
+  document.getElementById('chartResult').style.display = 'none';
+  document.getElementById('chartEntry').style.display = 'block';
+  document.getElementById('astroHeading').style.display = 'none';
+  if (birthChart) {
+    document.getElementById('dobInput').value = birthChart.dob || '';
+    document.getElementById('tobInput').value = birthChart.tob || '';
+    document.getElementById('locInput').value = birthChart.loc || '';
+    document.getElementById('dstCheckbox').checked = !!birthChart.dst;
+    if (birthChart.tob || birthChart.loc) {
+      document.getElementById('risingFields').style.display = 'block';
+      document.getElementById('risingToggle').style.display = 'none';
+    } else {
+      document.getElementById('risingFields').style.display = 'none';
+      document.getElementById('risingToggle').style.display = 'flex';
+    }
+    if (birthChart.lat !== undefined && birthChart.lon !== undefined) {
+      selectedGeo = { lat: birthChart.lat, lon: birthChart.lon, label: birthChart.loc };
+      document.getElementById('locConfirmed').style.display = 'flex';
+    } else {
+      selectedGeo = null;
+      document.getElementById('locConfirmed').style.display = 'none';
+    }
+  }
+}
+
+function renderAstro() {
+  const moon = getMoonPhase(new Date());
+  document.getElementById('moonName').textContent = moon.name;
+  document.getElementById('moonSub').textContent = moon.sub;
+
+  const tarot = getDailyTarot(todayStr());
+  document.getElementById('pullGlyph').textContent = tarot.glyph;
+  document.getElementById('pullName').textContent = tarot.name;
+  document.getElementById('pullLine').textContent = tarot.line;
+
+  if (birthChart && birthChart.dob) {
+    const [y,m,d] = birthChart.dob.split('-').map(Number);
+    const sign = getSunSign(m, d);
+
+    document.getElementById('signGlyph').textContent = sign.glyph;
+    document.getElementById('signName').textContent = sign.name;
+    document.getElementById('signDates').textContent = sign.dates;
+    document.getElementById('detailSun').textContent = sign.name;
+    document.getElementById('detailRising').textContent = birthChart.risingSign
+      ? birthChart.risingSign
+      : (birthChart.tob && birthChart.loc) ? 'Consulting the stars…' : 'Add a time + place';
+
+    document.getElementById('chartEntry').style.display = 'none';
+    document.getElementById('chartResult').style.display = 'block';
+    const heading = document.getElementById('astroHeading');
+    heading.textContent = `Hi ${sign.name} ✨`;
+    heading.style.display = 'block';
+
+    const bestieCard = document.getElementById('bestieCard');
+    const info = settings ? getCycleInfo(todayStr()) : null;
+    if (info) {
+      bestieCard.style.display = 'block';
+      document.getElementById('bestieHeading').textContent = `${info.phase.name} + ${moon.name}`;
+      document.getElementById('bestieText').textContent =
+        `Cycle energy and moon energy, layered together today: ${getDailyHoroscope(sign.name, todayStr())}`;
+    }
+  } else {
+    document.getElementById('chartEntry').style.display = 'block';
+    document.getElementById('chartResult').style.display = 'none';
+    document.getElementById('astroHeading').style.display = 'none';
+    document.getElementById('bestieCard').style.display = 'none';
+  }
+}
+
+/* ---------- Today ---------- */
+function getEffectiveWorkout(dateStr, baseWorkout) {
+  const swap = swaps[dateStr];
+  if (!swap) return { workout: baseWorkout, swapped: false };
+  if (swap === 'rest') return { workout: { label: 'Rest (swapped today)', type: 'rest' }, swapped: true };
+  if (swap === 'light') {
+    const lightType = baseWorkout.type.includes('push') ? 'push-light'
+      : baseWorkout.type.includes('legs') ? 'legs-light'
+      : baseWorkout.type;
+    return { workout: { label: baseWorkout.label + ' (lighter)', type: lightType }, swapped: true };
+  }
+  return { workout: baseWorkout, swapped: false };
+}
+
+function renderToday() {
+  const ds = todayStr();
+  document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
+  document.getElementById('todayGreeting').textContent = (settings && settings.name) ? `Hey ${settings.name} ✨` : 'Today';
+
+  if (!settings) {
+    document.getElementById('conditionBanner').style.display = 'none';
+    document.getElementById('periodStartedBtn').style.display = 'none';
+    document.getElementById('philosophyTeaser').style.display = 'none';
+    document.getElementById('todayPhaseLabel').textContent = 'Set up your cycle info';
+    document.getElementById('todayPhaseName').textContent = 'Head to onboarding to get started';
+    document.getElementById('todayEvidenceText').textContent = 'Once you add your cycle info, this updates automatically every day.';
+    document.getElementById('todayMoveList').innerHTML = '';
+    document.getElementById('todaySuggestionNote').textContent = '';
+    return;
+  }
+
+  const info = getCycleInfo(ds);
+  const { workout, swapped } = getEffectiveWorkout(ds, info.workout);
+
+  const CONDITION_COPY = {
+    'irregular': "Your cycle is marked irregular, so treat the phase below as a rough estimate — your check-in logs are the more reliable guide as they build up.",
+    'birth-control': "You're on birth control, which suppresses natural hormone cycling — the phase science below may not apply the same way for you. Lean on your logged patterns instead.",
+    'perimenopause': "You're in perimenopause, where cycles can shift unpredictably — treat the phase below as a loose guide rather than a firm prediction.",
+  };
+  const banner = document.getElementById('conditionBanner');
+  const flagged = !settings.noCycleMode && (settings.conditions || []).find(c => CONDITION_COPY[c]);
+  if (flagged) {
+    banner.style.display = 'block';
+    document.getElementById('conditionBannerText').textContent = CONDITION_COPY[flagged];
+  } else {
+    banner.style.display = 'none';
+  }
+
+  document.getElementById('todayPhaseLabel').textContent = info.cycleDay
+    ? `Cycle Day ${info.cycleDay} · ${info.phase.name}`
+    : info.phase.name;
+  document.getElementById('todayPhaseName').textContent = workout.label;
+  document.getElementById('todayEvidenceText').textContent = flagged
+    ? info.phase.evidence + ' (Estimated for your profile — see note above.)'
+    : info.phase.evidence;
+
+  const list = document.getElementById('todayMoveList');
+  list.innerHTML = '';
+  const data = MOVES[workout.type] || MOVES['rest'];
+  if (workout.type === 'rest') {
+    const li = document.createElement('li');
+    li.style.borderTop = 'none';
+    li.innerHTML = `<span>A gentle walk or light stretching is optional — never required.</span>`;
+    list.appendChild(li);
+  } else if (workout.type === 'freestyle') {
+    ['Pilates class', 'Yoga', 'A walk', 'Stretching', 'Nothing structured — rest'].forEach(opt => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${opt}</span><span class="rep">—</span>`;
+      list.appendChild(li);
+    });
+  } else {
+    data.moves.forEach(([n,r]) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${n}</span><span class="rep">${r}</span>`;
+      list.appendChild(li);
+    });
+  }
+
+  const completeBtn = document.getElementById('completeWorkoutBtn');
+  const actionLabel = workout.type === 'rest' ? 'Mark today as rested'
+    : workout.type === 'freestyle' ? 'Log what I did'
+    : 'Complete Workout';
+  if (checkins[ds]) {
+    completeBtn.textContent = '✓ Logged today — edit check-in';
+    completeBtn.classList.add('done');
+  } else {
+    completeBtn.textContent = actionLabel;
+    completeBtn.classList.remove('done');
+  }
+
+  const swapPromptBtn = document.getElementById('swapPromptBtn');
+  if (workout.type === 'rest') {
+    swapPromptBtn.style.display = 'none';
+  } else {
+    swapPromptBtn.style.display = 'block';
+    swapPromptBtn.textContent = workout.type === 'freestyle'
+      ? "Prefer to just rest today instead?"
+      : "Not feeling it? Swap for something lighter";
+  }
+
+  document.getElementById('periodStartedBtn').style.display = settings.noCycleMode ? 'none' : 'block';
+  document.getElementById('philosophyTeaser').style.display = philosophyDismissed ? 'none' : 'block';
+
+  const badge = document.getElementById('todayEvidenceBadge');
+  const note = document.getElementById('todaySuggestionNote');
+  const phaseLogs = Object.values(checkins).filter(c => c.phaseKey === info.phase.key);
+  if (workout.type === 'rest' && !swapped) {
+    badge.className = 'evidence established';
+    badge.innerHTML = '<span class="dot"></span>Recovery matters too';
+    note.textContent = "Rest is part of the plan, not a gap in it — nothing to log here beyond how you're feeling.";
+  } else if (workout.type === 'freestyle' && !swapped) {
+    badge.className = 'evidence pattern';
+    badge.innerHTML = '<span class="dot"></span>Your choice';
+    note.textContent = "No prescribed movements today — pick what feels right for your body.";
+  } else if (swapped) {
+    badge.className = 'evidence pattern';
+    badge.innerHTML = '<span class="dot"></span>You swapped today';
+    note.textContent = 'Adjusted from the original plan — nice work listening to your body.';
+  } else if (phaseLogs.length >= 2) {
+    const avg = phaseLogs.reduce((a,c) => a + c.energy, 0) / phaseLogs.length;
+    badge.className = 'evidence pattern';
+    badge.innerHTML = '<span class="dot"></span>Based on your logs';
+    note.textContent = info.phase.key === 'none'
+      ? `Your average logged energy across check-ins is ${avg.toFixed(1)}/5 over ${phaseLogs.length} entries.`
+      : `Your average logged energy in ${info.phase.name.toLowerCase()} is ${avg.toFixed(1)}/5 across ${phaseLogs.length} check-ins.`;
+  } else {
+    badge.className = 'evidence emerging';
+    badge.innerHTML = '<span class="dot"></span>Not enough data yet';
+    note.textContent = info.phase.key === 'none'
+      ? `Log a few workouts and we'll start noticing your patterns here.`
+      : `Log a few ${info.phase.name.toLowerCase()} workouts and we'll start noticing your patterns here.`;
+  }
+
+  if (data.note && workout.type !== 'rest') {
+    note.textContent += (note.textContent ? ' ' : '') + data.note;
+  }
+
+  const levelNote = getLevelNote(workout.type, settings.fitnessLevel || 'intermediate');
+  if (levelNote) {
+    note.textContent += ' ' + levelNote;
+  }
+
+  // Today's vibe card
+  const moon = getMoonPhase(new Date());
+  const tag = document.getElementById('todayVibesTag');
+  const line = document.getElementById('todayVibesLine');
+  if (birthChart && birthChart.dob) {
+    const [y,m,d] = birthChart.dob.split('-').map(Number);
+    const sign = getSunSign(m, d);
+    tag.textContent = `🌙 Today's vibe for ${sign.name}`;
+    line.textContent = `${moon.name} — ${getDailyHoroscope(sign.name, ds)}`;
+  } else {
+    tag.textContent = `🌙 Today's vibe — ${moon.name}`;
+    line.textContent = moon.sub + ' Add your birth details on the Astro tab for a personal horoscope too.';
+  }
+}
+
+/* ---------- Swap ---------- */
+/* ---------- Plan tab: generated from the SAME engine Today uses,
+   so day counts and ranges always match the person's real cycle length. ---------- */
+const PHASE_COLORS = { menstrual:'var(--wine)', follicular:'var(--moss)', ovulation:'var(--ochre)', luteal:'var(--ink-soft)' };
+
+function renderPlan() {
+  const container = document.getElementById('planContainer');
+  container.innerHTML = '';
+
+  if (settings && settings.noCycleMode) {
+    document.getElementById('planEyebrow').textContent = 'Your weekly plan';
+    const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const phaseDiv = document.createElement('div');
+    phaseDiv.className = 'plan-phase open';
+    const head = document.createElement('div');
+    head.className = 'plan-phase-head';
+    head.innerHTML = `
+      <div class="left"><span class="swatch" style="background:var(--stardust);"></span><span class="name">Recurring Weekly Plan</span></div>
+      <div style="display:flex; align-items:center; gap:8px;"><span class="range">No cycle tracking</span><span class="chev">›</span></div>`;
+    phaseDiv.addEventListener('click', (evt) => togglePhase(phaseDiv, evt));
+    phaseDiv.appendChild(head);
+
+    const daysWrap = document.createElement('div');
+    daysWrap.className = 'plan-days';
+    NO_CYCLE_PLAN.forEach((workout, i) => {
+      const data = MOVES[workout.type] || MOVES['rest'];
+      const dayDiv = document.createElement('div');
+      dayDiv.className = 'plan-day';
+      dayDiv.addEventListener('click', (evt) => toggleDay(dayDiv, evt));
+      let detailHtml;
+      if (workout.type === 'freestyle') {
+        detailHtml = `<p class="body-text">Pick what feels right — Pilates, yoga, a walk, stretching, or nothing structured at all. This one's yours.</p>`;
+      } else if (workout.type === 'rest') {
+        detailHtml = `<p class="body-text">No structured training. A gentle walk or light stretching is optional, never required.</p>`;
+      } else {
+        const rows = data.moves.map(([n,r]) => `<li><span>${n}</span><span class="rep">${r}</span></li>`).join('');
+        detailHtml = `<ul class="move-list">${rows}</ul>` + (data.note ? `<p class="body-text" style="margin-top:8px;">${data.note}</p>` : '');
+      }
+      dayDiv.innerHTML = `
+        <div class="plan-day-row"><div><div class="d-label">${dayNames[i]}</div><div class="d-workout">${workout.label}</div></div><span class="d-arrow">›</span></div>
+        <div class="plan-day-detail">${detailHtml}</div>`;
+      daysWrap.appendChild(dayDiv);
+    });
+    phaseDiv.appendChild(daysWrap);
+    container.appendChild(phaseDiv);
+    return;
+  }
+
+  const cycleLength = settings ? settings.cycleLength : 29;
+  const bounds = computePhaseBounds(cycleLength, settings ? settings.phaseLengths : null);
+  document.getElementById('planEyebrow').textContent = settings
+    ? `Your ${cycleLength}-day cycle`
+    : 'Reference plan — based on a 29-day cycle until you add your own';
+
+  PHASES.forEach((phase, phaseIdx) => {
+    const b = bounds[phaseIdx];
+    const dayCount = Math.max(1, b.end - b.start + 1);
+
+    const phaseDiv = document.createElement('div');
+    phaseDiv.className = 'plan-phase' + (phaseIdx === 0 ? ' open' : '');
+    phaseDiv.addEventListener('click', (evt) => togglePhase(phaseDiv, evt));
+
+    const head = document.createElement('div');
+    head.className = 'plan-phase-head';
+    head.innerHTML = `
+      <div class="left"><span class="swatch" style="background:${PHASE_COLORS[phase.key]};"></span><span class="name">${phase.name}</span></div>
+      <div style="display:flex; align-items:center; gap:8px;"><span class="range">Days ${b.start}–${b.end}</span><span class="chev">›</span></div>`;
+    phaseDiv.appendChild(head);
+
+    const daysWrap = document.createElement('div');
+    daysWrap.className = 'plan-days';
+
+    for (let i = 0; i < dayCount; i++) {
+      const cycleDayNum = b.start + i;
+      const workout = phase.days[i % phase.days.length]; // same modulo logic as the live engine
+      const data = MOVES[workout.type] || MOVES['rest'];
+
+      const dayDiv = document.createElement('div');
+      dayDiv.className = 'plan-day';
+      dayDiv.addEventListener('click', (evt) => toggleDay(dayDiv, evt));
+
+      let detailHtml;
+      if (workout.type === 'freestyle') {
+        detailHtml = `<p class="body-text">Pick what feels right — Pilates, yoga, a walk, stretching, or nothing structured at all. This one's yours.</p>`;
+      } else if (workout.type === 'rest') {
+        detailHtml = `<p class="body-text">No structured training. A gentle walk or light stretching is optional, never required.</p>`;
+      } else if (data.moves.length) {
+        const rows = data.moves.map(([n,r]) => `<li><span>${n}</span><span class="rep">${r}</span></li>`).join('');
+        detailHtml = `<ul class="move-list">${rows}</ul>` + (data.note ? `<p class="body-text" style="margin-top:8px;">${data.note}</p>` : '');
+      } else {
+        detailHtml = `<p class="body-text">${data.note || ''}</p>`;
+      }
+
+      dayDiv.innerHTML = `
+        <div class="plan-day-row"><div><div class="d-label">Day ${cycleDayNum}</div><div class="d-workout">${workout.label}</div></div><span class="d-arrow">›</span></div>
+        <div class="plan-day-detail">${detailHtml}</div>`;
+      daysWrap.appendChild(dayDiv);
+    }
+
+    phaseDiv.appendChild(daysWrap);
+    container.appendChild(phaseDiv);
+  });
+}
+
+function renderSwap() {
+  if (!settings) return;
+  const ds = todayStr();
+  const info = getCycleInfo(ds);
+  document.getElementById('swapOriginalName').textContent = info.workout.label;
+  const data = MOVES[info.workout.type] || MOVES['rest'];
+  document.getElementById('swapOriginalDesc').textContent = data.moves.length
+    ? data.moves.map(m => m[0]).join(', ')
+    : 'Pilates, yoga, a walk, or whatever feels right today.';
+
+  const lightType = info.workout.type.includes('push') ? 'push-light' : info.workout.type.includes('legs') ? 'legs-light' : info.workout.type;
+  const lightData = MOVES[lightType] || data;
+  document.getElementById('swapLightName').textContent = 'Lighter ' + info.workout.label.replace(/—.*/, '').trim();
+  document.getElementById('swapLightDesc').textContent = lightData.moves.length
+    ? lightData.moves.map(m => m[0]).join(', ')
+    : 'A short walk or gentle stretching — even lower key than freestyle.';
+}
+
+async function confirmSwap(type) {
+  const ds = todayStr();
+  swaps[ds] = type;
+  try { await window.storage.set('swap:' + ds, type, false); } catch(e) { console.error(e); }
+  renderToday();
+  goTo('screen-today');
+}
+
+/* ---------- Complete Workout → routes straight to Check-In ---------- */
+function completeWorkout() {
+  goTo('screen-checkin');
+}
+
+function renderCheckinContext() {
+  const ds = todayStr();
+  document.getElementById('checkinDateLabel').textContent = new Date().toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
+
+  if (settings) {
+    const info = getCycleInfo(ds);
+    const { workout } = getEffectiveWorkout(ds, info.workout);
+    document.getElementById('checkinWorkoutContext').textContent = `Rating: ${workout.label}`;
+  } else {
+    document.getElementById('checkinWorkoutContext').textContent = '';
+  }
+
+  // Reset selections, then prefill from today's existing entry if one exists
+  document.querySelectorAll('#energyScale .scale-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('#difficultyTags .tag').forEach(t => t.classList.remove('selected'));
+
+  const existing = checkins[ds];
+  if (existing) {
+    const eBtn = document.querySelector(`#energyScale .scale-btn[data-val="${existing.energy}"]`);
+    const dTag = document.querySelector(`#difficultyTags .tag[data-val="${existing.difficulty}"]`);
+    if (eBtn) eBtn.classList.add('selected');
+    if (dTag) dTag.classList.add('selected');
+    document.getElementById('checkinFeedback').textContent = 'Already logged today — change your answers and hit Log it to update.';
+  } else {
+    document.getElementById('checkinFeedback').textContent = "That's it — two taps, no journaling required 💅";
+  }
+}
+
+/* ---------- Check-in ---------- */
+document.getElementById('logCheckinBtn').addEventListener('click', async () => {
+  const energyBtn = document.querySelector('#energyScale .scale-btn.selected');
+  const diffTag = document.querySelector('#difficultyTags .tag.selected');
+  if (!energyBtn || !diffTag) {
+    document.getElementById('checkinFeedback').textContent = 'Pick an energy level and a difficulty to log today.';
+    return;
+  }
+  const ds = todayStr();
+  const isFirstLogToday = !checkins[ds];
+  const phaseKey = settings ? getCycleInfo(ds).phase.key : null;
+  const entry = { energy: parseInt(energyBtn.dataset.val, 10), difficulty: diffTag.dataset.val, phaseKey };
+  checkins[ds] = entry;
+  try { await window.storage.set('checkin:' + ds, JSON.stringify(entry), false); } catch(e) { console.error(e); }
+  renderPatterns();
+  renderToday();
+  goTo('screen-today');
+
+  if (isFirstLogToday) {
+    fireConfetti();
+    await checkMilestones();
+  }
+});
+
+/* ---------- Patterns ---------- */
+function renderPatterns() {
+  const total = Object.keys(checkins).length;
+  document.getElementById('statCheckins').textContent = total;
+  document.getElementById('patternsEyebrow').textContent = `${total} Check-In${total === 1 ? '' : 's'} Logged`;
+  document.getElementById('patternsCta').style.display = total === 0 ? 'block' : 'none';
+
+  renderTrendChart();
+  let cycles = 0, consistency = 0;
+  if (settings && !settings.noCycleMode && settings.startDate) {
+    const start = new Date(settings.startDate + 'T00:00:00');
+    const daysSince = Math.max(1, Math.floor((new Date() - start) / 86400000) + 1);
+    cycles = Math.max(1, Math.ceil(daysSince / settings.cycleLength));
+    consistency = Math.min(100, Math.round((total / daysSince) * 100));
+  } else if (settings && settings.noCycleMode) {
+    // No cycle start date to anchor "days since" — base consistency on days since first check-in instead.
+    const dates = Object.keys(checkins).sort();
+    if (dates.length) {
+      const first = new Date(dates[0] + 'T00:00:00');
+      const daysSince = Math.max(1, Math.floor((new Date() - first) / 86400000) + 1);
+      consistency = Math.min(100, Math.round((total / daysSince) * 100));
+    }
+  }
+  document.getElementById('statCyclesLabel').textContent = (settings && settings.noCycleMode) ? 'Weeks' : 'Cycles';
+  if (settings && settings.noCycleMode) {
+    cycles = Math.ceil(Object.keys(checkins).length / 7) || 0;
+  }
+  document.getElementById('statCycles').textContent = cycles;
+  document.getElementById('statConsistency').textContent = consistency + '%';
+
+  const phaseCard = document.getElementById('patternsPhaseCard');
+  if (settings && settings.noCycleMode) {
+    phaseCard.style.display = 'none';
+  } else {
+    phaseCard.style.display = 'block';
+  }
+
+  const byPhase = {};
+  PHASES.forEach(p => byPhase[p.key] = []);
+  Object.values(checkins).forEach(c => { if (c.phaseKey && byPhase[c.phaseKey]) byPhase[c.phaseKey].push(c.energy); });
+
+  const barIds = { menstrual:'barMenstrual', follicular:'barFollicular', ovulation:'barOvulation', luteal:'barLuteal' };
+  const avgs = {};
+  PHASES.forEach(p => {
+    const arr = byPhase[p.key];
+    const avg = arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+    avgs[p.key] = avg;
+    const pct = arr.length ? Math.max(6, (avg/5)*100) : 4;
+    document.getElementById(barIds[p.key]).style.height = pct + '%';
+  });
+
+  const loggedPhases = PHASES.filter(p => byPhase[p.key].length > 0);
+  if (loggedPhases.length >= 2) {
+    const best = loggedPhases.reduce((a,b) => avgs[a.key] > avgs[b.key] ? a : b);
+    const worst = loggedPhases.reduce((a,b) => avgs[a.key] < avgs[b.key] ? a : b);
+    document.getElementById('patternsInsight').textContent =
+      `Your logged energy runs highest in ${best.name.toLowerCase()} (${avgs[best.key].toFixed(1)}/5) and lowest in ${worst.name.toLowerCase()} (${avgs[worst.key].toFixed(1)}/5) so far.`;
+  } else {
+    document.getElementById('patternsInsight').textContent = 'Log a few check-ins across different phases and we\'ll start showing your real patterns here.';
+  }
+}
+
+/* ---------- Generic tag / scale selectors (check-in, chart cards) ---------- */
+document.querySelectorAll('.scale-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#energyScale .scale-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  });
+});
+
+document.querySelectorAll('.tag').forEach(tag => {
+  if (tag.closest('#onbConditions') || tag.closest('#editConditions')) return; // handled separately above
+  tag.addEventListener('click', () => {
+    const row = tag.closest('.tag-row');
+    row.querySelectorAll('.tag').forEach(t => t.classList.remove('selected'));
+    tag.classList.add('selected');
+  });
+});
+
+document.querySelectorAll('.tab-item').forEach(btn => {
+  btn.addEventListener('click', () => goTo(btn.dataset.screen));
+});
+
+/* ---------- Init ---------- */
+(async function init() {
+  await loadAll();
+  applyTheme(settings && settings.theme ? settings.theme : 'sage');
+  if (settings) {
+    goTo('screen-today');
+  }
+  renderToday();
+  renderAstro();
+  renderPatterns();
+  renderSwap();
+
+  if (birthChart && birthChart.tob && birthChart.lat !== undefined && !birthChart.risingSign) {
+    await calculateAndSaveRising();
+    renderToday();
+  }
+})();
+</script>
+</body>
+</html>
